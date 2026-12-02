@@ -44,6 +44,7 @@ class Ghost(ABC):
     _color: Color
     _personality: Personality
     _direction: Direction
+    _respawn_timer: float
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
 
@@ -52,6 +53,7 @@ class Ghost(ABC):
         self._edible = False
         self._status = Status.START
         self._direction = Direction.RIGHT
+        self._respawn_timer = 0.0
 
     def getCoords(self) -> tuple[int, int]:
         return self._coords
@@ -65,6 +67,27 @@ class Ghost(ABC):
     def setDirection(self, p_direction: Direction) -> None:
         self._direction = p_direction
 
+    def getStatus(self) -> Status:
+        return self._status
+
+    def setStatus(self, status: Status) -> None:
+        self._status = status
+        self._edible = (self._status == Status.FRIGHTENED)
+
+    def isEdible(self) -> bool:
+        return self._status == Status.FRIGHTENED
+
+    def setEaten(self, respawn_delay: float = 5.0) -> None:
+        self.setStatus(Status.EATEN)
+        self._coords = self._respawn_point
+        self._respawn_timer = respawn_delay
+
+    def update(self, dt: float) -> None:
+        if self._status == Status.EATEN:
+            self._respawn_timer = max(0.0, self._respawn_timer - dt)
+            if self._respawn_timer <= 0.0:
+                self.setStatus(Status.CHASE)
+
     @abstractmethod
     def chase_pacman(self) -> None:
         pass
@@ -73,6 +96,7 @@ class Ghost(ABC):
 
     def print_info(self) -> None:
         print(f"Hello I'm Ghost {self._personality.value}")
+        print(f"My status is: {self._status.value}")
         print("And my chase is:", end="")
         self.chase_pacman()
 

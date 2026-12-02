@@ -72,6 +72,7 @@ class PacMan():
 
     def lose_life(self) -> None:
         self._lives = max(0, self._lives - 1)
+        self._animation_timer = 0.0
 
     def respawn(self) -> None:
         """Return to the starting cell and stop."""

@@ -4,25 +4,25 @@ import pygame
 
 from .screen import Screen
 from .screen_manager import ScreenManager
-from src.view import GameOverView
+from src.view import FinishGameView
 
 
-class GameOverFields(Enum):
+class FinishGameFields(Enum):
     NAME = "Name"
     CONTINUE = "Continue"
 
 
-class GameOverScreen(Screen):
+class FinishGameScreen(Screen):
 
-    _FIELDS: list[GameOverFields] = [
-        GameOverFields.NAME, GameOverFields.CONTINUE]
+    _FIELDS: list[FinishGameFields] = [
+        FinishGameFields.NAME, FinishGameFields.CONTINUE]
 
     def __init__(self, manager: "ScreenManager", score: int) -> None:
         super().__init__(manager)
         self._score = score
         self._name: str = ""                 # se rellenará más adelante
         self._selected: int = 0
-        self._view = GameOverView(score, GameOverFields.CONTINUE.value)
+        self._view = FinishGameView(score, FinishGameFields.CONTINUE.value)
 
     def on_enter(self) -> None:
         self._view.load_assets()
@@ -45,7 +45,7 @@ class GameOverScreen(Screen):
         elif event.key == pygame.K_RETURN:
             self._activate(self._FIELDS[self._selected])
 
-        elif self._FIELDS[self._selected] == GameOverFields.NAME:
+        elif self._FIELDS[self._selected] == FinishGameFields.NAME:
             if event.key == pygame.K_BACKSPACE:
                 self._remove_character()
             else:
@@ -61,12 +61,12 @@ class GameOverScreen(Screen):
 
         self._name = self._name[:-1] if self._name else ""
 
-    def _activate(self, field: GameOverFields) -> None:
+    def _activate(self, field: FinishGameFields) -> None:
         from .main_menu_screen import MainMenuScreen
 
-        if field == GameOverFields.CONTINUE:
-            self._manager.switch(MainMenuScreen(self._manager))
-        # NAME: aquí irá la edición del texto
+        if field == FinishGameFields.CONTINUE:
+            if self._name:
+                self._manager.switch(MainMenuScreen(self._manager))
 
     def update(self, dt: float) -> None:
         pass

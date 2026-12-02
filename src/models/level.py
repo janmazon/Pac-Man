@@ -1,12 +1,13 @@
 from .maze import Maze
 from .pacman import PacMan
-from .ghosts import Ghost, Direction
+from .ghosts import Ghost, Direction, Status
 from src.factories import GhostFactory
 from .cell import PelletType
 
 
 class Level():
 
+    _BLINK_INTERVAL: float = 0.2
     _maze: Maze
     _ghosts: list[Ghost]
     _pacman: PacMan
@@ -14,7 +15,8 @@ class Level():
     _cheats: bool
 
     def __init__(self, mazegen: list[list[int]],
-                 points_pellet: int = 10, points_super: int = 50) -> None:
+                 points_pellet: int = 10, points_super: int = 50, duration:
+                 float = 15.0, points_ghost: int = 200) -> None:
         self._maze = Maze(mazegen)
         self._initialize_pacman()
         self._initialize_ghosts()
@@ -22,7 +24,9 @@ class Level():
         self._cheats = False
         self._points_pellet = points_pellet
         self._points_super = points_super
+        self._frightened_duration = duration
         self._frightened_timer: float = 0.0
+        self._points_ghost = points_ghost
 
     def getMaze(self) -> Maze:
         return self._maze
@@ -44,6 +48,12 @@ class Level():
 
     def getScore(self) -> int:
         return self._score
+
+    def getFrightenedTimer(self) -> float:
+        return self._frightened_timer
+
+    def setFrightenedTimer(self, timer: float) -> None:
+        self._frightened_timer = timer
 
     def _initialize_pacman(self) -> None:
 
@@ -80,7 +90,9 @@ class Level():
         elif pellet == PelletType.SUPER:
             cell.setPellet(PelletType.NONE)
             self._score += self._points_super
-            self._frightened_timer = 7.0
+            self._frightened_timer = self._frightened_duration
+            for ghost in self._ghosts:
+                ghost.setStatus(Status.FRIGHTENED)
 
     def has_ghost(self, coords: tuple[int, int]) -> bool:
 
@@ -99,6 +111,32 @@ class Level():
                 if self._maze.getCell(x, y).getPellet() != PelletType.NONE:
                     return True
         return False
+
+    def update(self, dt: float) -> None:
+        if self._frightened_timer > 0.0:
+            self._frightened_timer = max(0.0, self._frightened_timer - dt)
+            if self._frightened_timer <= 0.0:
+                for ghost in self._ghosts:
+                    if ghost.getStatus() == Status.FRIGHTENED:
+                        ghost.setStatus(Status.CHASE)
+
+        for ghost in self._ghosts:
+            ghost.update(dt)
+
+    def flash_white(self) -> bool:
+        blink_window = self._frightened_duration / 3.0
+        if (self._frightened_timer <= 0.0 or
+                self._frightened_timer >= blink_window):
+            return False
+        elapsed_blink = blink_window - self._frightened_timer
+        return int(elapsed_blink / self._BLINK_INTERVAL) % 2 == 0
+
+    def get_ghost_at(self, coords: tuple[int, int]) -> list[Ghost]:
+        return [g for g in self._ghosts if g.getCoords() == coords]
+
+    def eat_ghost(self, ghost: Ghost) -> None:
+        ghost.setEaten()
+        self._score += self._points_ghost
 
     def activate_cheats(self) -> None:
         self._cheats = True
