@@ -71,9 +71,9 @@ class MainMenuScreen(Screen):
         if option == MainOptions.START:
             maze_gen = MazeGenerator()
             maze_gen.generate()
-            seed = maze_gen._seed
+            # seed = maze_gen._seed
             level = Level(maze_gen.maze)
-            print(f"Seed={seed}")
+            # print(f"Seed={seed}")
             self._manager.switch(GameScreen(self._manager, level))
         elif option == MainOptions.HIGHSCORES:
             self._manager.push(HighscoresScreen(self._manager))
