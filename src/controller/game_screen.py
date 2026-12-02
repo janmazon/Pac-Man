@@ -13,7 +13,7 @@ from .game_over_screen import GameOverScreen
 class Cheats(Enum):
     SKIP_LEVEL = "skip_level"
     INVINCIBILITY = "invincibility"
-    GHOST_FREEZE = "ghos_freeze"
+    GHOST_FREEZE = "ghost_freeze"
     EXTRA_LIVES = "extra_lives"
     INCREASE_SPEED = "increase_speed"
     GAME_OVER = "game_over"
