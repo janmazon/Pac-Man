@@ -2,7 +2,7 @@ import pygame
 from src.models.level import Level
 from src.models.ghosts import Direction, Status
 from src.models.cell import PelletType
-from src.utils import AssetManager
+from src.utils import AssetManager, ImageAsset, SheetAsset
 from src.models import Directions, PacMan
 
 
@@ -81,40 +81,28 @@ class GameView:
         if self._assets_loaded:
             return
 
-        self._pacman_src = AssetManager.get_sheet("assets/pacman.png", 4)
-
+        self._pacman_src = AssetManager.get_sheet(SheetAsset.PACMAN)
         self._ghost_states_src = AssetManager.get_sheet(
-            "assets/ghosts_states.png", 3)
+            SheetAsset.GHOSTS_STATES)
+        self._hud_src = AssetManager.get_sheet(SheetAsset.HUD_ICONS)
+        self._hud_frame_src = AssetManager.get_image(ImageAsset.HUD_FRAME)
 
-        self._hud_src = AssetManager.get_sheet("assets/hud_icons.png", 4)
-
-        self._hud_frame_src = AssetManager.get_image(
-            "assets/hud_frame.png", alpha=True)
-
-        ghost_files = {
-            "RED": "assets/blinky.png",
-            "PINK": "assets/pinky.png",
-            "CYAN": "assets/inky.png",
-            "ORANGE": "assets/clyde.png",
+        ghost_files: dict[str, SheetAsset] = {
+            "RED": SheetAsset.BLINKY,
+            "PINK": SheetAsset.PINKY,
+            "CYAN": SheetAsset.INKY,
+            "ORANGE": SheetAsset.CLYDE,
         }
 
-        for color_name, path in ghost_files.items():
-            self._ghost_src[color_name] = AssetManager.get_sheet(path, 4)
+        for color_name, sheet in ghost_files.items():
+            self._ghost_src[color_name] = AssetManager.get_sheet(sheet)
 
-        self._bg_original = AssetManager.get_image(
-            "assets/game_background.png", alpha=False)
-
-        self._pellet_src = AssetManager.get_image(
-            "assets/pellet.png", alpha=True)
-
-        self._superpellet_src = AssetManager.get_image(
-            "assets/superpellet.png", alpha=True)
-
-        self._ready_src = AssetManager.get_image(
-            "assets/ready.png", alpha=True)
-
+        self._bg_original = AssetManager.get_image(ImageAsset.BG_GAME)
+        self._pellet_src = AssetManager.get_image(ImageAsset.PELLET)
+        self._superpellet_src = AssetManager.get_image(ImageAsset.SUPERPELLET)
+        self._ready_src = AssetManager.get_image(ImageAsset.READY)
         self._level_complete_src = AssetManager.get_image(
-            "assets/level_complete.png", alpha=True)
+            ImageAsset.LEVEL_COMPLETE)
 
         self._assets_loaded = True
 

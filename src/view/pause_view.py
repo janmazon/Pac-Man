@@ -1,5 +1,5 @@
 import pygame
-from src.utils import AssetManager
+from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class PauseView:
@@ -26,8 +26,8 @@ class PauseView:
         if self._assets_loaded:
             return
 
-        self._paused_src = AssetManager.get_image("assets/paused.png")
-        self._pacman_src = AssetManager.get_sheet("assets/pacman.png", 4)
+        self._paused_src = AssetManager.get_image(ImageAsset.PAUSED)
+        self._pacman_src = AssetManager.get_sheet(SheetAsset.PACMAN)
 
         self._assets_loaded = True
 

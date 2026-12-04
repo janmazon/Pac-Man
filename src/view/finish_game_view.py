@@ -1,17 +1,21 @@
 import pygame
-from src.utils import AssetManager
+from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class FinishGameView:
 
-    def __init__(self, score: int, continue_label: str) -> None:
+    def __init__(self, score: int, continue_label: str,
+                 victory: bool = False) -> None:
         self._score = score
         self._continue_label = continue_label
+        self._victory = victory
         self._size: tuple[int, int] = (0, 0)
         self._title_font: pygame.font.Font | None = None
         self._text_font: pygame.font.Font | None = None
         self._bg_original: pygame.Surface | None = None
         self._bg_scaled: pygame.Surface | None = None
+        self._title_src: pygame.Surface | None = None
+        self._title_img: pygame.Surface | None = None
         self._pacman_src: list[pygame.Surface] = []
         self._pacman_frames: list[pygame.Surface] = []
         self._assets_loaded: bool = False
@@ -19,9 +23,13 @@ class FinishGameView:
     def load_assets(self) -> None:
         if self._assets_loaded:
             return
-        self._bg_original = AssetManager.get_image(
-            "assets/background.png", alpha=False)
-        self._pacman_src = AssetManager.get_sheet("assets/pacman.png", 4)
+
+        self._bg_original = AssetManager.get_image(ImageAsset.BG_MENU)
+        self._pacman_src = AssetManager.get_sheet(SheetAsset.PACMAN)
+        banner_asset = (
+            ImageAsset.VICTORY if self._victory else ImageAsset.DEFEAT)
+        self._title_src = AssetManager.get_image(banner_asset)
+
         self._assets_loaded = True
 
     def resize(self, width: int, height: int) -> None:
@@ -32,11 +40,18 @@ class FinishGameView:
         size = max(1, int(self._text_font.get_height() * 0.9))
         self._pacman_frames = [
             pygame.transform.smoothscale(f, (size, size))
-            for f in self._pacman_src
-        ]
+            for f in self._pacman_src]
+
         if self._bg_original is not None:
             self._bg_scaled = pygame.transform.smoothscale(
                 self._bg_original, (width, height))
+
+        if self._title_src is not None:
+            orig_w, orig_h = self._title_src.get_size()
+            target_h = max(1, int(height * 0.26))
+            target_w = max(1, int(target_h * (orig_w / orig_h)))
+            self._title_img = pygame.transform.smoothscale(
+                self._title_src, (target_w, target_h))
 
     def draw(self, screen: pygame.Surface, selected: int,
              name: str) -> None:
@@ -50,8 +65,15 @@ class FinishGameView:
 
         w, h = self._size
 
-        title = self._title_font.render("GAME OVER", True, "red")
-        screen.blit(title, title.get_rect(center=(w // 2, h // 5)))
+        if self._title_img is not None:
+            screen.blit(
+                self._title_img,
+                self._title_img.get_rect(center=(w // 2, h // 5)))
+        else:
+            label = "VICTORY" if self._victory else "GAME OVER"
+            color = "yellow" if self._victory else "red"
+            title = self._title_font.render(label, True, color)
+            screen.blit(title, title.get_rect(center=(w // 2, h // 5)))
 
         score = self._text_font.render(
             f"Score: {self._score}", True, "white")

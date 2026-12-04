@@ -1,20 +1,48 @@
 import pygame
 import sys
+from enum import Enum
+
+
+class ImageAsset(Enum):
+    BG_MENU = ("assets/background.png", False)
+    BG_GAME = ("assets/game_background.png", False)
+    TITLE = ("assets/title.png", True)
+    HIGHSCORES = ("assets/highscores.png", True)
+    PAUSED = ("assets/paused.png", True)
+    PELLET = ("assets/pellet.png", True)
+    SUPERPELLET = ("assets/superpellet.png", True)
+    HUD_FRAME = ("assets/hud_frame.png", True)
+    READY = ("assets/ready.png", True)
+    LEVEL_COMPLETE = ("assets/level_complete.png", True)
+    DEFEAT = ("assets/defeat.png", True)
+    VICTORY = ("assets/victory.png", True)
+    # INSTRUCTIONS = ("assets/instructions.png", True)
+
+
+class SheetAsset(Enum):
+    PACMAN = ("assets/pacman.png", 4)
+    BLINKY = ("assets/blinky.png", 4)
+    PINKY = ("assets/pinky.png", 4)
+    INKY = ("assets/inky.png", 4)
+    CLYDE = ("assets/clyde.png", 4)
+    HUD_ICONS = ("assets/hud_icons.png", 4)
+    GHOSTS_STATES = ("assets/ghosts_states.png", 3)
 
 
 class AssetManager:
-    _images: dict[str, pygame.Surface] = {}
-    _sheets: dict[tuple[str, int], list[pygame.Surface]] = {}
+    _images: dict[ImageAsset, pygame.Surface] = {}
+    _sheets: dict[SheetAsset, list[pygame.Surface]] = {}
 
     @classmethod
-    def get_image(cls, path: str, alpha: bool = True) -> pygame.Surface:
-        if path in cls._images:
-            return cls._images[path]
+    def get_image(cls, asset: ImageAsset) -> pygame.Surface:
+        if asset in cls._images:
+            return cls._images[asset]
 
+        path, alpha = asset.value
         try:
             raw = pygame.image.load(path)
             surface = raw.convert_alpha() if alpha else raw.convert()
-            cls._images[path] = surface
+            cls._images[asset] = surface
             return surface
 
         except (pygame.error, FileNotFoundError) as e:
@@ -22,10 +50,11 @@ class AssetManager:
             sys.exit(1)
 
     @classmethod
-    def get_sheet(cls, path: str, n_frames: int) -> list[pygame.Surface]:
-        if (path, n_frames) in cls._sheets:
-            return cls._sheets[(path, n_frames)]
+    def get_sheet(cls, asset: SheetAsset) -> list[pygame.Surface]:
+        if asset in cls._sheets:
+            return cls._sheets[asset]
 
+        path, n_frames = asset.value
         frames: list[pygame.Surface] = []
         try:
             sheet = pygame.image.load(path).convert_alpha()
@@ -37,7 +66,7 @@ class AssetManager:
                 frame.blit(sheet, (0, 0), (i * frame_w, 0, frame_w, frame_h))
                 frames.append(frame)
 
-            cls._sheets[(path, n_frames)] = frames
+            cls._sheets[asset] = frames
             return frames
 
         except (pygame.error, FileNotFoundError) as e:
@@ -46,32 +75,8 @@ class AssetManager:
 
     @classmethod
     def preload_all(cls) -> None:
-        images: list[tuple[str, bool]] = [
-            ("assets/background.png", False),
-            ("assets/game_background.png", False),
-            ("assets/title.png", True),
-            ("assets/highscores.png", True),
-            ("assets/paused.png", True),
-            ("assets/pellet.png", True),
-            ("assets/superpellet.png", True),
-            ("assets/hud_frame.png", True),
-            ("assets/ready.png", True),
-            # ("assets/defeat.png", True),
-            # ("assets/instructions.png", True),
-            ("assets/level_complete.png", True),
-            # ("assets/victory.png", True),
-        ]
-        for path, alpha in images:
-            cls.get_image(path, alpha)
+        for image in ImageAsset:
+            cls.get_image(image)
 
-        sheets: list[tuple[str, int]] = [
-            ("assets/pacman.png", 4),
-            ("assets/blinky.png", 4),
-            ("assets/pinky.png", 4),
-            ("assets/inky.png", 4),
-            ("assets/clyde.png", 4),
-            ("assets/hud_icons.png", 4),
-            ("assets/ghosts_states.png", 3),
-        ]
-        for path, n_frames in sheets:
-            cls.get_sheet(path, n_frames)
+        for sheet in SheetAsset:
+            cls.get_sheet(sheet)

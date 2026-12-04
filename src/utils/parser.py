@@ -2,6 +2,7 @@ from src.models import Highscore
 import json
 from typing import Any
 from pydantic import ValidationError
+from pathlib import Path
 
 
 class Parser:
@@ -42,6 +43,7 @@ class Parser:
             data.append({"name": h.name.strip()[:10], "score": h.score})
 
         try:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
             with open(path, "w", encoding="UTF-8") as file:
                 json.dump(data, file, indent=4, ensure_ascii=False)
         except OSError as e:

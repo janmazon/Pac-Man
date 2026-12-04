@@ -1,10 +1,10 @@
 from enum import Enum
-
 import pygame
-
 from .screen import Screen
 from .screen_manager import ScreenManager
 from src.view import FinishGameView
+from src.models import Highscore
+from src.utils import Parser
 
 
 class FinishGameFields(Enum):
@@ -17,12 +17,15 @@ class FinishGameScreen(Screen):
     _FIELDS: list[FinishGameFields] = [
         FinishGameFields.NAME, FinishGameFields.CONTINUE]
 
-    def __init__(self, manager: "ScreenManager", score: int) -> None:
+    def __init__(self, manager: "ScreenManager", score: int,
+                 victory: bool = False) -> None:
         super().__init__(manager)
         self._score = score
+        self._victory = victory
         self._name: str = ""                 # se rellenará más adelante
         self._selected: int = 0
-        self._view = FinishGameView(score, FinishGameFields.CONTINUE.value)
+        self._view = FinishGameView(
+            score, FinishGameFields.CONTINUE.value, victory)
 
     def on_enter(self) -> None:
         self._view.load_assets()
@@ -64,9 +67,13 @@ class FinishGameScreen(Screen):
     def _activate(self, field: FinishGameFields) -> None:
         from .main_menu_screen import MainMenuScreen
 
-        if field == FinishGameFields.CONTINUE:
-            if self._name:
-                self._manager.switch(MainMenuScreen(self._manager))
+        if field == FinishGameFields.CONTINUE and self._name:
+            scores = self._manager._highscores
+            scores.append(Highscore(name=self._name.strip(),
+                                    score=self._score))
+            scores.sort(key=lambda h: h.score, reverse=True)
+            Parser.save_highscores(scores)
+            self._manager.switch(MainMenuScreen(self._manager))
 
     def update(self, dt: float) -> None:
         pass
