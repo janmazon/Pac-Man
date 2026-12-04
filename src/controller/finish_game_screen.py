@@ -17,12 +17,15 @@ class FinishGameScreen(Screen):
     _FIELDS: list[FinishGameFields] = [
         FinishGameFields.NAME, FinishGameFields.CONTINUE]
 
-    def __init__(self, manager: "ScreenManager", score: int) -> None:
+    def __init__(self, manager: "ScreenManager", score: int,
+                 victory: bool = False) -> None:
         super().__init__(manager)
         self._score = score
+        self._victory = victory
         self._name: str = ""                 # se rellenará más adelante
         self._selected: int = 0
-        self._view = FinishGameView(score, FinishGameFields.CONTINUE.value)
+        self._view = FinishGameView(
+            score, FinishGameFields.CONTINUE.value, victory)
 
     def on_enter(self) -> None:
         self._view.load_assets()

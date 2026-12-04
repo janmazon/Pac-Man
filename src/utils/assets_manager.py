@@ -14,9 +14,9 @@ class ImageAsset(Enum):
     HUD_FRAME = ("assets/hud_frame.png", True)
     READY = ("assets/ready.png", True)
     LEVEL_COMPLETE = ("assets/level_complete.png", True)
-    # DEFEAT = ("assets/defeat.png", True)
+    DEFEAT = ("assets/defeat.png", True)
+    VICTORY = ("assets/victory.png", True)
     # INSTRUCTIONS = ("assets/instructions.png", True)
-    # VICTORY = ("assets/victory.png", True)
 
 
 class SheetAsset(Enum):

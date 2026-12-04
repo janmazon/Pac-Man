@@ -99,7 +99,7 @@ class GameScreen(Screen):
             case Cheats.INVINCIBILITY:
                 self._pacman.change_invincibility()
             case Cheats.GAME_OVER:
-                self._game_over()
+                self._finish_game(victory=False)
 
     def update(self, dt: float) -> None:
 
@@ -125,6 +125,10 @@ class GameScreen(Screen):
             return
 
         self._time = max(0.0, self._time - dt)
+        if self._time <= 0.0:
+            self._finish_game(victory=False)
+            return
+
         self._pacman.update(dt, self._level)
         self._level.update(dt)
 
@@ -160,17 +164,15 @@ class GameScreen(Screen):
 
     def _after_hit(self) -> None:
         if self._pacman.getLives() <= 0:
-            self._game_over()
+            self._finish_game(victory=False)
             return
         self._pacman.respawn()
         # self._started = False # espera a que el jugador pulse una tecla
 
     def _advance_level(self) -> None:
-        from .main_menu_screen import MainMenuScreen
-
         self._level_num += 1
         if self._level_num > self._max_levels:
-            self._manager.switch(MainMenuScreen(self._manager))
+            self._finish_game(victory=True)
             return
 
         saved_score = self._level.getScore()
@@ -195,6 +197,6 @@ class GameScreen(Screen):
                         self._ready_timer > 0.0,
                         self._level_complete_timer > 0.0)
 
-    def _game_over(self) -> None:
+    def _finish_game(self, victory: bool = False) -> None:
         self._manager.switch(
-            FinishGameScreen(self._manager, self._level.getScore()))
+            FinishGameScreen(self._manager, self._level.getScore(), victory))
