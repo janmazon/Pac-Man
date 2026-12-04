@@ -1,9 +1,8 @@
 import pygame
 from src.models.level import Level
-from src.models.ghosts import Direction, Status
+from src.models import Directions, Status, PacMan
 from src.models.cell import PelletType
 from src.utils import AssetManager, ImageAsset, SheetAsset
-from src.models import Directions, PacMan
 
 
 class GameView:
@@ -261,10 +260,10 @@ class GameView:
 
     def _draw_ghosts(self, screen: pygame.Surface) -> None:
         dir_index = {
-            Direction.UP: 0,
-            Direction.DOWN: 1,
-            Direction.LEFT: 2,
-            Direction.RIGHT: 3,
+            Directions.NORTH: 0,
+            Directions.SOUTH: 1,
+            Directions.WEST: 2,
+            Directions.EAST: 3,
         }
         for ghost in self._level.getGhosts():
 

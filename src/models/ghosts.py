@@ -1,5 +1,6 @@
 from enum import Enum
 from abc import ABC, abstractmethod
+from .directions import Directions
 
 
 class Status(Enum):
@@ -28,13 +29,6 @@ class Color(Enum):
     BLUE = "blue"
 
 
-class Direction(Enum):
-    UP = "up"
-    DOWN = "down"
-    LEFT = "left"
-    RIGHT = "right"
-
-
 class Ghost(ABC):
 
     _coords: tuple[int, int]
@@ -43,7 +37,7 @@ class Ghost(ABC):
     _status: Status
     _color: Color
     _personality: Personality
-    _direction: Direction
+    _direction: Directions
     _respawn_timer: float
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
@@ -52,7 +46,7 @@ class Ghost(ABC):
         self._respawn_point = p_coords
         self._edible = False
         self._status = Status.START
-        self._direction = Direction.RIGHT
+        self._direction = Directions.EAST
         self._respawn_timer = 0.0
 
     def getCoords(self) -> tuple[int, int]:
@@ -61,10 +55,10 @@ class Ghost(ABC):
     def getColor(self) -> Color:
         return self._color
 
-    def getDirection(self) -> Direction:
+    def getDirection(self) -> Directions:
         return self._direction
 
-    def setDirection(self, p_direction: Direction) -> None:
+    def setDirection(self, p_direction: Directions) -> None:
         self._direction = p_direction
 
     def getStatus(self) -> Status:

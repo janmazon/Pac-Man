@@ -1,6 +1,7 @@
 from .maze import Maze
 from .pacman import PacMan
-from .ghosts import Ghost, Direction, Status
+from .ghosts import Ghost, Status
+from .directions import Directions
 from src.factories import GhostFactory
 from .cell import PelletType
 
@@ -73,9 +74,9 @@ class Level():
             dx = px - gx
             dy = py - gy
             if abs(dx) >= abs(dy):
-                direction = Direction.RIGHT if dx > 0 else Direction.LEFT
+                direction = Directions.EAST if dx > 0 else Directions.WEST
             else:
-                direction = Direction.DOWN if dy > 0 else Direction.UP
+                direction = Directions.SOUTH if dy > 0 else Directions.NORTH
             ghost.setDirection(direction)
 
     def consume_pellet(self, coords: tuple[int, int]) -> None:
