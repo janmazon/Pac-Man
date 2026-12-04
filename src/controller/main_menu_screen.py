@@ -7,6 +7,7 @@ from mazegenerator import MazeGenerator
 from src.models import Level
 from .game_screen import GameScreen
 from .highscores_screen import HighscoresScreen
+from .instructions_screen import InstructionsScreen
 
 
 class MainOptions(Enum):
@@ -78,7 +79,7 @@ class MainMenuScreen(Screen):
         elif option == MainOptions.HIGHSCORES:
             self._manager.push(HighscoresScreen(self._manager))
         elif option == MainOptions.INSTRUCTIONS:
-            ...  # self._manager.push(InstructionsScreen(self._manager))
+            self._manager.push(InstructionsScreen(self._manager))
             print("Instructions Selected")
         elif option == MainOptions.EXIT:
             pygame.event.post(pygame.event.Event(pygame.QUIT))
