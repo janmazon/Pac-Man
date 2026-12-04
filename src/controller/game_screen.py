@@ -1,21 +1,20 @@
 from .screen import Screen
 from .screen_manager import ScreenManager
-from src.models import Level
+from src.models import Level, Directions, Status, Ghost
 from src.view import GameView
 import pygame
 from .pause_screen import PauseScreen
-from src.models import Directions
 from mazegenerator import MazeGenerator
 from enum import Enum
 from .finish_game_screen import FinishGameScreen
-from src.models.ghosts import Status
+import math
 
 
 class Phase(Enum):
-    READY = "ready"                    # banner de "Ready!"
-    WAITING = "waiting"                # esperando la primera tecla; reloj parado
+    READY = "ready"                  # banner de "Ready!"
+    WAITING = "waiting"              # esperando la primera tecla; reloj parado
     PLAYING = "playing"
-    HIT = "hit"                        # congelado tras el choque
+    HIT = "hit"                      # congelado tras el choque
     LEVEL_COMPLETE = "level_complete"
 
 
@@ -31,6 +30,7 @@ class Cheats(Enum):
 class GameScreen(Screen):
 
     _HIT_DELAY: float = 1.5
+    _HIT_DISTANCE: float = 0.5
     _KEY_DIRECTIONS: dict[int, Directions] = {
         pygame.K_UP: Directions.NORTH,
         pygame.K_w: Directions.NORTH,
@@ -156,12 +156,15 @@ class GameScreen(Screen):
     def _update_ghosts(self, dt: float) -> None:
         target = self._pacman.getCoords()
         for ghost in self._ghosts:
-            if ghost.getStatus() == Status.CHASE:
-                ghost.chase_target(target, self._level, dt)
+            match ghost.getStatus():
+                case Status.CHASE:
+                    ghost.chase_target(target, self._level, dt)
+                case Status.EATEN:
+                    ghost.return_home(self._level, dt)
 
     def _handle_ghost_collisions(self) -> bool:
         """Eat edible ghosts; return True if Pac-Man was hit."""
-        for ghost in self._level.get_ghost_at(self._pacman.getCoords()):
+        for ghost in self._touching_ghosts():
             if ghost.isEdible():
                 self._level.eat_ghost(ghost)
             elif (ghost.getStatus() != Status.EATEN
@@ -171,8 +174,6 @@ class GameScreen(Screen):
         return False
 
     def _update_hit(self, dt: float) -> None:
-        self._pacman.approach_collision(dt)
-
         self._hit_timer -= dt
         if self._hit_timer <= 0.0:
             self._after_hit()
@@ -194,6 +195,16 @@ class GameScreen(Screen):
             return
         self._pacman.respawn()
         self._phase = Phase.PLAYING      # el reloj sigue corriendo
+
+    def _touching_ghosts(self) -> list[Ghost]:
+        """Ghosts whose sprite overlaps Pac-Man's right now."""
+        px, py = self._pacman.getVisualCoords()
+        touching: list[Ghost] = []
+        for ghost in self._ghosts:
+            gx, gy = ghost.getVisualCoords()
+            if math.hypot(px - gx, py - gy) < self._HIT_DISTANCE:
+                touching.append(ghost)
+        return touching
 
     def _advance_level(self) -> None:
         self._level_num += 1

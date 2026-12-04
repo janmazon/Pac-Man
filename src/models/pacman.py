@@ -86,12 +86,6 @@ class PacMan():
 
         return False
 
-    def approach_collision(self, dt: float) -> None:
-        """Slide towards the halfway point instead of snapping to it."""
-        if self._move_progress < 0.5:
-            self._move_progress = min(
-                0.5, self._move_progress + self._speed * dt)
-
     def update(self, dt: float, level: "Level") -> None:
 
         if self._move_progress < 1.0:

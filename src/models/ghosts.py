@@ -35,7 +35,8 @@ class Color(Enum):
 
 class Ghost(ABC):
 
-    _SPEED = 1.0
+    _NORMAL_SPEED: float = 1.5
+    _EATEN_SPEED_FACTOR: float = 5.0
 
     _coords: tuple[int, int]
     _edible: bool
@@ -59,6 +60,12 @@ class Ghost(ABC):
         self._move_progress = 1.0
         self._prev_coords = p_coords
 
+    @property
+    def _speed(self) -> float:
+        if self._status == Status.EATEN:
+            return self._NORMAL_SPEED * self._EATEN_SPEED_FACTOR
+        return self._NORMAL_SPEED
+
     def getCoords(self) -> tuple[int, int]:
         return self._coords
 
@@ -78,27 +85,26 @@ class Ghost(ABC):
         self._status = status
         self._edible = (self._status == Status.FRIGHTENED)
 
+    def getRespawn(self) -> tuple[int, int]:
+        return self._respawn_point
+
+    def setRespawn(self, coords: tuple[int, int]) -> None:
+        self._respawn_point = coords
+
     def isEdible(self) -> bool:
         return self._status == Status.FRIGHTENED
 
     def setEaten(self, respawn_delay: float = 5.0) -> None:
         self.setStatus(Status.EATEN)
-        self._coords = self._respawn_point
         self._respawn_timer = respawn_delay
 
-    def update(self, dt: float) -> None:
-        if self._status == Status.EATEN:
-            self._respawn_timer = max(0.0, self._respawn_timer - dt)
-            if self._respawn_timer <= 0.0:
-                self.setStatus(Status.CHASE)
-
-    def _move(self, direction: Directions, dt: float) -> bool:
+    def _move(self, direction: Directions, dt: float) -> None:
 
         x, y = self._coords
         dx, dy = direction.value
 
         if self._move_progress < 1.0:
-            self._move_progress += self._SPEED * dt
+            self._move_progress += self._speed * dt
 
         if self._move_progress >= 1.0:
             rest = self._move_progress - 1.0
@@ -108,7 +114,6 @@ class Ghost(ABC):
             self._direction = direction
 
     # @abstractmethod
-
     def chase_target(
             self, target: tuple[int, int],
             level: "Level", dt: float) -> None:
@@ -135,6 +140,22 @@ class Ghost(ABC):
         )
 
         self._move(best_direction, dt)
+
+    def return_home(self, level: "Level", dt: float) -> None:
+        """Run to the respawn point; once there, count the respawn timer."""
+        if self._coords != self._respawn_point:
+            self.chase_target(self._respawn_point, level, dt)
+            return
+
+        # _coords ya es el destino, pero visualmente puede faltar un tramo
+        if self._move_progress < 1.0:
+            self._move_progress = min(
+                1.0, self._move_progress + self._speed * dt)
+            return
+
+        self._respawn_timer = max(0.0, self._respawn_timer - dt)
+        if self._respawn_timer <= 0.0:
+            self.setStatus(Status.CHASE)
 
     def getVisualCoords(self) -> tuple[float, float]:
 

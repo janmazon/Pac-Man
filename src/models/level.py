@@ -121,8 +121,8 @@ class Level():
                     if ghost.getStatus() == Status.FRIGHTENED:
                         ghost.setStatus(Status.CHASE)
 
-        for ghost in self._ghosts:
-            ghost.update(dt)
+        """ for ghost in self._ghosts:
+            ghost.update(dt) """
 
     def flash_white(self) -> bool:
         blink_window = self._frightened_duration / 3.0
