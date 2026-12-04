@@ -97,7 +97,7 @@ class PacMan():
         if self._move_progress < 1.0:
             self._is_moving = True
 
-            if self._next_direction == self._facing.oposite:
+            if self._next_direction == self._facing.opposite:
                 x, y = self._coords
                 self._coords = self._prev_coords
                 self._prev_coords = (x, y)

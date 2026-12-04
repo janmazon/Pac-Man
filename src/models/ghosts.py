@@ -1,6 +1,10 @@
 from enum import Enum
+from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
 from .directions import Directions
+
+if TYPE_CHECKING:
+    from .level import Level
 
 
 class Status(Enum):
@@ -82,9 +86,28 @@ class Ghost(ABC):
             if self._respawn_timer <= 0.0:
                 self.setStatus(Status.CHASE)
 
-    @abstractmethod
-    def chase_pacman(self) -> None:
-        pass
+    # @abstractmethod
+    def chase_target(self, target: tuple[int, int], level: "Level") -> None:
+        x, y = self._coords
+        t_x, t_y = target
+        cell = level.getMaze().getCell(x, y)
+
+        valid_dirs = [d for d in Directions if not cell.has_wall(d)]
+        if not valid_dirs:
+            return
+
+        if len(valid_dirs) > 1 and self._direction is not None:
+            valid_dirs = [
+                d for d in valid_dirs if d != self._direction.opposite
+            ]
+
+        self._direction = min(
+            valid_dirs,
+            key=lambda d: (
+                (x + d.value[0] - t_x) ** 2
+                + (y + d.value[1] - t_y) ** 2
+            ),
+        )
 
     # Test methods
 
@@ -103,8 +126,8 @@ class Blinky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
-    def chase_pacman(self) -> None:
-        print("Direct chase")
+"""     def chase_pacman(self) -> None:
+        print("Direct chase") """
 
 
 class Pinky(Ghost):
@@ -115,8 +138,8 @@ class Pinky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
-    def chase_pacman(self) -> None:
-        print("Ambush chase")
+"""     def chase_pacman(self) -> None:
+        print("Ambush chase") """
 
 
 class Inky(Ghost):
@@ -127,8 +150,8 @@ class Inky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
-    def chase_pacman(self) -> None:
-        print("Unpredictible chase")
+"""     def chase_pacman(self) -> None:
+        print("Unpredictible chase") """
 
 
 class Clyde(Ghost):
@@ -139,5 +162,5 @@ class Clyde(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
-    def chase_pacman(self) -> None:
-        print("Indiferent chase")
+"""     def chase_pacman(self) -> None:
+        print("Indiferent chase") """
