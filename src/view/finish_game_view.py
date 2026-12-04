@@ -4,7 +4,7 @@ from src.utils import AssetManager, ImageAsset
 
 class FinishGameView:
 
-    _BLINK_INTERVAL: float = 0.5
+    _BLINK_INTERVAL: float = 0.475
     _ERROR_DURATION: float = 1.0
 
     def __init__(self, score: int, prompt: str,
