@@ -1,4 +1,3 @@
-from enum import Enum
 import pygame
 from .screen import Screen
 from .screen_manager import ScreenManager
@@ -7,25 +6,18 @@ from src.models import Highscore
 from src.utils import Parser
 
 
-class FinishGameFields(Enum):
-    NAME = "Name"
-    CONTINUE = "Continue"
-
-
 class FinishGameScreen(Screen):
 
-    _FIELDS: list[FinishGameFields] = [
-        FinishGameFields.NAME, FinishGameFields.CONTINUE]
+    _MAX_NAME_LENGTH: int = 10
+    _PROMPT: str = "Press Enter to confirm name"
 
     def __init__(self, manager: "ScreenManager", score: int,
                  victory: bool = False) -> None:
         super().__init__(manager)
         self._score = score
         self._victory = victory
-        self._name: str = ""                 # se rellenará más adelante
-        self._selected: int = 0
-        self._view = FinishGameView(
-            score, FinishGameFields.CONTINUE.value, victory)
+        self._name: str = ""
+        self._view = FinishGameView(score, self._PROMPT, victory)
 
     def on_enter(self) -> None:
         self._view.load_assets()
@@ -41,18 +33,12 @@ class FinishGameScreen(Screen):
             return
 
         # Solo flechas: cuando se escriba el nombre, W y S serán letras
-        if event.key == pygame.K_UP:
-            self._selected = (self._selected - 1) % len(self._FIELDS)
-        elif event.key == pygame.K_DOWN:
-            self._selected = (self._selected + 1) % len(self._FIELDS)
-        elif event.key == pygame.K_RETURN:
-            self._activate(self._FIELDS[self._selected])
-
-        elif self._FIELDS[self._selected] == FinishGameFields.NAME:
-            if event.key == pygame.K_BACKSPACE:
-                self._remove_character()
-            else:
-                self._write_character(event.unicode)
+        if event.key == pygame.K_RETURN:
+            self._confirm()
+        elif event.key == pygame.K_BACKSPACE:
+            self._remove_character()
+        else:
+            self._write_character(event.unicode)
 
     def _write_character(self, text: str) -> None:
 
@@ -64,19 +50,28 @@ class FinishGameScreen(Screen):
 
         self._name = self._name[:-1] if self._name else ""
 
-    def _activate(self, field: FinishGameFields) -> None:
+    def _confirm(self) -> None:
         from .main_menu_screen import MainMenuScreen
 
-        if field == FinishGameFields.CONTINUE and self._name:
-            scores = self._manager._highscores
-            scores.append(Highscore(name=self._name.strip(),
-                                    score=self._score))
-            scores.sort(key=lambda h: h.score, reverse=True)
-            Parser.save_highscores(scores)
-            self._manager.switch(MainMenuScreen(self._manager))
+        name = self._name.strip()
+        if not name:
+            if not name:
+                self._view.show_error()
+                return
+
+        scores = self._manager._highscores
+        scores.append(Highscore(name=name, score=self._score))
+        scores.sort(key=lambda h: h.score, reverse=True)
+
+        # Ahora que metemos uno mas, aunque solo se vean 10, en memoria hay 11,
+        # con esto volvemos a 10
+        scores[:] = scores[:10]
+
+        Parser.save_highscores(scores)
+        self._manager.switch(MainMenuScreen(self._manager))
 
     def update(self, dt: float) -> None:
-        pass
+        self._view.update(dt)
 
     def draw(self, surface: pygame.Surface) -> None:
-        self._view.draw(surface, self._selected, self._name)
+        self._view.draw(surface, self._name)

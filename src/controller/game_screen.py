@@ -55,7 +55,7 @@ class GameScreen(Screen):
             self._ready_timer <= 0.0 and self._level_complete_timer <= 0.0
             and self._hit_timer <= 0.0)
 
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
             self._manager.push(PauseScreen(self._manager))
 
         if (event.type == pygame.KEYDOWN and can_move):
