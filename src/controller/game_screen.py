@@ -157,7 +157,7 @@ class GameScreen(Screen):
         target = self._pacman.getCoords()
         for ghost in self._ghosts:
             match ghost.getStatus():
-                case Status.CHASE:
+                case (Status.CHASE | Status.FRIGHTENED):
                     ghost.chase_target(target, self._level, dt)
                 case Status.EATEN:
                     ghost.return_home(self._level, dt)

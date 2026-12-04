@@ -131,13 +131,22 @@ class Ghost(ABC):
                 d for d in valid_dirs if d != self._direction.opposite
             ]
 
-        best_direction = min(
-            valid_dirs,
-            key=lambda d: (
-                (x + d.value[0] - t_x) ** 2
-                + (y + d.value[1] - t_y) ** 2
-            ),
-        )
+        if self._status == Status.FRIGHTENED:
+            best_direction = max(
+                valid_dirs,
+                key=lambda d: (
+                    (x + d.value[0] - t_x) ** 2
+                    + (y + d.value[1] - t_y) ** 2
+                ),
+            )
+        else:
+            best_direction = min(
+                valid_dirs,
+                key=lambda d: (
+                    (x + d.value[0] - t_x) ** 2
+                    + (y + d.value[1] - t_y) ** 2
+                ),
+            )
 
         self._move(best_direction, dt)
 
