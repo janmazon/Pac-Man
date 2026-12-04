@@ -1,6 +1,6 @@
 import pygame
 from src.models.level import Level
-from src.models.ghosts import Direction
+from src.models.ghosts import Direction, Status
 from src.models.cell import PelletType
 from src.utils import AssetManager
 from src.models import Directions, PacMan
@@ -17,6 +17,10 @@ class GameView:
     _HUD_LEVEL: int = 2
     _HUD_SCORE: int = 3
 
+    _GHOST_FRIGHTENED_BLUE: int = 0
+    _GHOST_FRIGHTENED_WHITE: int = 1
+    _GHOST_EATEN_EYES: int = 2
+
     def __init__(self, p_level: Level) -> None:
         self._level = p_level
         self._scale: int = 40
@@ -27,6 +31,8 @@ class GameView:
         self._ghost_src: dict[str, list[pygame.Surface]] = {}
         self._pacman_frames: list[pygame.Surface] = []
         self._ghost_frames: dict[str, list[pygame.Surface]] = {}
+        self._ghost_states_src: list[pygame.Surface] = []
+        self._ghost_states_frames: list[pygame.Surface] = []
 
         self._bg_original: pygame.Surface | None = None
         self._bg_scaled: pygame.Surface | None = None
@@ -76,6 +82,9 @@ class GameView:
             return
 
         self._pacman_src = AssetManager.get_sheet("assets/pacman.png", 4)
+
+        self._ghost_states_src = AssetManager.get_sheet(
+            "assets/ghosts_states.png", 3)
 
         self._hud_src = AssetManager.get_sheet("assets/hud_icons.png", 4)
 
@@ -151,13 +160,15 @@ class GameView:
         size = (entity_px, entity_px)
 
         self._pacman_frames = [
-            pygame.transform.smoothscale(f, size) for f in self._pacman_src
-        ]
+            pygame.transform.smoothscale(f, size) for f in self._pacman_src]
+
+        self._ghost_states_frames = [
+            pygame.transform.smoothscale(f, size)
+            for f in self._ghost_states_src]
 
         self._ghost_frames = {
             name: [pygame.transform.smoothscale(f, size) for f in frames]
-            for name, frames in self._ghost_src.items()
-        }
+            for name, frames in self._ghost_src.items()}
 
         if self._bg_original is not None:
             self._bg_scaled = pygame.transform.smoothscale(
@@ -268,8 +279,29 @@ class GameView:
             Direction.RIGHT: 3,
         }
         for ghost in self._level.getGhosts():
+
             x, y = ghost.getCoords()
             cx, cy = self.world_to_screen(x + 0.5, y + 0.5)
+            status = ghost.getStatus()
+
+            if status == Status.EATEN:
+                if len(self._ghost_states_frames) > self._GHOST_EATEN_EYES:
+                    frame = self._ghost_states_frames[self._GHOST_EATEN_EYES]
+                    screen.blit(frame, frame.get_rect(center=(cx, cy)))
+                continue
+
+            if status == Status.FRIGHTENED:
+                state_idx = (
+                    self._GHOST_FRIGHTENED_WHITE
+                    if self._level.flash_white()
+                    else self._GHOST_FRIGHTENED_BLUE
+                )
+                if len(self._ghost_states_frames) > state_idx:
+                    frame = self._ghost_states_frames[state_idx]
+                    screen.blit(
+                        frame, frame.get_rect(
+                            center=(cx, cy)))
+                continue
 
             color = ghost.getColor()
             frames = self._ghost_frames.get(color.name)

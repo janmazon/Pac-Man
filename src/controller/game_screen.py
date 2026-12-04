@@ -7,7 +7,8 @@ from .pause_screen import PauseScreen
 from src.models import Directions
 from mazegenerator import MazeGenerator
 from enum import Enum
-from .game_over_screen import GameOverScreen
+from .finish_game_screen import FinishGameScreen
+from src.models.ghosts import Status
 
 
 class Cheats(Enum):
@@ -125,9 +126,13 @@ class GameScreen(Screen):
 
         self._time = max(0.0, self._time - dt)
         self._pacman.update(dt, self._level)
+        self._level.update(dt)
 
-        if self._level.has_ghost(self._pacman.getCoords()):
-            if not self._pacman.isInvincible():
+        for ghost in self._level.get_ghost_at(self._pacman.getCoords()):
+            if ghost.isEdible():
+                self._level.eat_ghost(ghost)
+            elif (ghost.getStatus() != Status.EATEN and
+                  not self._pacman.isInvincible()):
                 self._on_ghost_hit()
                 return
 
@@ -192,4 +197,4 @@ class GameScreen(Screen):
 
     def _game_over(self) -> None:
         self._manager.switch(
-            GameOverScreen(self._manager, self._level.getScore()))
+            FinishGameScreen(self._manager, self._level.getScore()))

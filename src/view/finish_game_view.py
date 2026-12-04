@@ -2,7 +2,7 @@ import pygame
 from src.utils import AssetManager
 
 
-class GameOverView:
+class FinishGameView:
 
     def __init__(self, score: int, continue_label: str) -> None:
         self._score = score

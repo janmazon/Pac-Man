@@ -71,7 +71,7 @@ class AssetManager:
             ("assets/inky.png", 4),
             ("assets/clyde.png", 4),
             ("assets/hud_icons.png", 4),
-            # ("assets/ghosts_states.png", 4),
+            ("assets/ghosts_states.png", 3),
         ]
         for path, n_frames in sheets:
             cls.get_sheet(path, n_frames)
