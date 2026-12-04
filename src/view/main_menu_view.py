@@ -1,5 +1,5 @@
 import pygame
-from src.utils import AssetManager
+from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class MainMenuView:
@@ -25,12 +25,9 @@ class MainMenuView:
         if self._assets_loaded:
             return
 
-        self._bg_original = AssetManager.get_image(
-            "assets/background.png", alpha=False)
-        self._title_src = AssetManager.get_image(
-            "assets/title.png", alpha=True)
-
-        self._pacman_src = AssetManager.get_sheet("assets/pacman.png", 4)
+        self._bg_original = AssetManager.get_image(ImageAsset.BG_MENU)
+        self._title_src = AssetManager.get_image(ImageAsset.TITLE)
+        self._pacman_src = AssetManager.get_sheet(SheetAsset.PACMAN)
 
         self._assets_loaded = True
 

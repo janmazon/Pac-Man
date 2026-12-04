@@ -1,6 +1,6 @@
 import pygame
 from src.models import Highscore
-from src.utils import AssetManager
+from src.utils import AssetManager, ImageAsset
 
 
 class HighscoreView:
@@ -22,10 +22,8 @@ class HighscoreView:
         if self._assets_loaded:
             return
 
-        self._bg_original = AssetManager.get_image(
-            "assets/background.png", alpha=False)
-        self._title_src = AssetManager.get_image(
-            "assets/highscores.png", alpha=True)
+        self._bg_original = AssetManager.get_image(ImageAsset.BG_MENU)
+        self._title_src = AssetManager.get_image(ImageAsset.TITLE)
 
         self._assets_loaded = True
 
