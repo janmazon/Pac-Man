@@ -3,6 +3,7 @@ from .screen_manager import ScreenManager
 from src.view import PauseView
 import pygame
 from enum import Enum
+from .instructions_screen import InstructionsScreen
 
 
 class PauseOptions(Enum):
@@ -36,9 +37,11 @@ class PauseScreen(Screen):
         if event.type != pygame.KEYDOWN:
             return
 
-        if event.key in (pygame.K_UP, pygame.K_w):
+        if event.key == pygame.K_ESCAPE or event.key == pygame.K_SPACE:
+            self._manager.pop()
+        if event.key == pygame.K_UP or event.key == pygame.K_w:
             self._selected = (self._selected - 1) % len(self._OPTIONS)
-        elif event.key in (pygame.K_DOWN, pygame.K_s):
+        elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
             self._selected = (self._selected + 1) % len(self._OPTIONS)
         elif event.key == pygame.K_RETURN:
             self._activate(self._selected)
@@ -68,7 +71,7 @@ class PauseScreen(Screen):
         if option == PauseOptions.CONTINUE:
             self._manager.pop()
         elif option == PauseOptions.CHEATS:
-            ...  # self._manager.push(HighscoresScreen(self._manager))
+            self._manager.push(InstructionsScreen(self._manager))
             print("Get Cheated")
         elif option == PauseOptions.MAIN_MENU:
             menu = MainMenuScreen(self._manager)

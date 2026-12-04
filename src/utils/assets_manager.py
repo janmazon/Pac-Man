@@ -16,7 +16,7 @@ class ImageAsset(Enum):
     LEVEL_COMPLETE = ("assets/level_complete.png", True)
     DEFEAT = ("assets/defeat.png", True)
     VICTORY = ("assets/victory.png", True)
-    # INSTRUCTIONS = ("assets/instructions.png", True)
+    INSTRUCTIONS = ("assets/instructions.png", False)
 
 
 class SheetAsset(Enum):
