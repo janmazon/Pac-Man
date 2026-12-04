@@ -11,6 +11,14 @@ from .finish_game_screen import FinishGameScreen
 from src.models.ghosts import Status
 
 
+class Phase(Enum):
+    READY = "ready"                    # banner de "Ready!"
+    WAITING = "waiting"                # esperando la primera tecla; reloj parado
+    PLAYING = "playing"
+    HIT = "hit"                        # congelado tras el choque
+    LEVEL_COMPLETE = "level_complete"
+
+
 class Cheats(Enum):
     SKIP_LEVEL = "skip_level"
     INVINCIBILITY = "invincibility"
@@ -23,6 +31,25 @@ class Cheats(Enum):
 class GameScreen(Screen):
 
     _HIT_DELAY: float = 1.5
+    _KEY_DIRECTIONS: dict[int, Directions] = {
+        pygame.K_UP: Directions.NORTH,
+        pygame.K_w: Directions.NORTH,
+        pygame.K_DOWN: Directions.SOUTH,
+        pygame.K_s: Directions.SOUTH,
+        pygame.K_LEFT: Directions.WEST,
+        pygame.K_a: Directions.WEST,
+        pygame.K_RIGHT: Directions.EAST,
+        pygame.K_d: Directions.EAST,
+    }
+
+    _CHEAT_KEYS: dict[int, Cheats] = {
+        pygame.K_l: Cheats.SKIP_LEVEL,
+        pygame.K_u: Cheats.EXTRA_LIVES,
+        pygame.K_f: Cheats.GHOST_FREEZE,
+        pygame.K_i: Cheats.INVINCIBILITY,
+        pygame.K_p: Cheats.INCREASE_SPEED,
+        pygame.K_o: Cheats.GAME_OVER,
+    }
 
     def __init__(self, manager: "ScreenManager", level: Level) -> None:
 
@@ -30,13 +57,18 @@ class GameScreen(Screen):
         self._level = level
         self._view = GameView(level)
         self._pacman = level.getPacman()
+        self._ghosts = level.getGhosts()
         self._time: float = 300.0
         self._level_num: int = 1
         self._max_levels: int = 5
         self._ready_timer: float = 1.0
         self._level_complete_timer: float = 0.0
-        self._started: bool = False
+        self._phase = Phase.READY
         self._hit_timer: float = 0.0
+
+    @property
+    def _can_move(self) -> bool:
+        return self._phase in (Phase.WAITING, Phase.PLAYING)
 
     def on_enter(self) -> None:
 
@@ -50,40 +82,25 @@ class GameScreen(Screen):
         self._view.resize(width, height)
 
     def handle_event(self, event: pygame.event.Event) -> None:
+        if event.type != pygame.KEYDOWN:
+            return
 
-        can_move = (
-            self._ready_timer <= 0.0 and self._level_complete_timer <= 0.0
-            and self._hit_timer <= 0.0)
-
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+        if event.key == pygame.K_SPACE:
             self._manager.push(PauseScreen(self._manager))
 
-        if (event.type == pygame.KEYDOWN and can_move):
+        if not self._can_move:
+            return
 
-            if event.key == pygame.K_l:
-                self._activate_cheats(Cheats.SKIP_LEVEL)
-            elif event.key == pygame.K_u:
-                self._activate_cheats(Cheats.EXTRA_LIVES)
-            elif event.key == pygame.K_f:
-                self._activate_cheats(Cheats.GHOST_FREEZE)
-            elif event.key == pygame.K_i:
-                self._activate_cheats(Cheats.INVINCIBILITY)
-            elif event.key == pygame.K_p:
-                self._activate_cheats(Cheats.INCREASE_SPEED)
-            elif event.key == pygame.K_o:
-                self._activate_cheats(Cheats.GAME_OVER)
-            elif event.key == pygame.K_UP or event.key == pygame.K_w:
-                self._pacman.setNextDirection(Directions.NORTH)
-                self._started = True
-            elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
-                self._pacman.setNextDirection(Directions.SOUTH)
-                self._started = True
-            elif event.key == pygame.K_LEFT or event.key == pygame.K_a:
-                self._pacman.setNextDirection(Directions.WEST)
-                self._started = True
-            elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
-                self._pacman.setNextDirection(Directions.EAST)
-                self._started = True
+        cheat = self._CHEAT_KEYS.get(event.key)
+        if cheat is not None:
+            self._activate_cheats(cheat)
+            return
+
+        direction = self._KEY_DIRECTIONS.get(event.key)
+        if direction is not None:
+            self._pacman.setNextDirection(direction)
+            if self._phase == Phase.WAITING:
+                self._phase = Phase.PLAYING
 
     def _activate_cheats(self, cheat: Cheats) -> None:
 
@@ -102,27 +119,23 @@ class GameScreen(Screen):
                 self._finish_game(victory=False)
 
     def update(self, dt: float) -> None:
+        match self._phase:
+            case Phase.READY:
+                self._ready_timer = max(0.0, self._ready_timer - dt)
+                if self._ready_timer <= 0.0:
+                    self._phase = Phase.WAITING
+                    for ghost in self._ghosts:
+                        ghost.setStatus(Status.CHASE)
+            case Phase.HIT:
+                self._update_hit(dt)
+            case Phase.LEVEL_COMPLETE:
+                self._update_level_complete(dt)
+            case Phase.PLAYING:
+                self._update_playing(dt)
+            case Phase.WAITING:
+                pass
 
-        if self._level_complete_timer > 0.0:
-            self._level_complete_timer = max(
-                0.0, self._level_complete_timer - dt)
-            if self._level_complete_timer <= 0.0:
-                self._advance_level()
-            return
-
-        if self._ready_timer > 0.0:
-            self._ready_timer = max(0.0, self._ready_timer - dt)
-            return
-
-        if self._hit_timer > 0.0:
-            self._pacman.approach_collision(dt)
-            self._hit_timer -= dt
-            if self._hit_timer <= 0.0:
-                self._after_hit()
-            return                       # todo congelado mientras tanto
-
-        if not self._started:
-            return
+    def _update_playing(self, dt: float) -> None:
 
         self._time = max(0.0, self._time - dt)
         if self._time <= 0.0:
@@ -131,43 +144,56 @@ class GameScreen(Screen):
 
         self._pacman.update(dt, self._level)
         self._level.update(dt)
+        self._update_ghosts(dt)
 
+        if self._handle_ghost_collisions():
+            return
+
+        if not self._level.has_remaining_pellets():
+            self._phase = Phase.LEVEL_COMPLETE
+            self._level_complete_timer = 2.0
+
+    def _update_ghosts(self, dt: float) -> None:
+        target = self._pacman.getCoords()
+        for ghost in self._ghosts:
+            if ghost.getStatus() == Status.CHASE:
+                ghost.chase_target(target, self._level, dt)
+
+    def _handle_ghost_collisions(self) -> bool:
+        """Eat edible ghosts; return True if Pac-Man was hit."""
         for ghost in self._level.get_ghost_at(self._pacman.getCoords()):
             if ghost.isEdible():
                 self._level.eat_ghost(ghost)
-            elif (ghost.getStatus() != Status.EATEN and
-                  not self._pacman.isInvincible()):
+            elif (ghost.getStatus() != Status.EATEN
+                  and not self._pacman.isInvincible()):
                 self._on_ghost_hit()
-                return
+                return True
+        return False
 
-        if not self._level.has_remaining_pellets():
-            self._level_complete_timer = 2.0
+    def _update_hit(self, dt: float) -> None:
+        self._pacman.approach_collision(dt)
 
-        # Ejemplos de la logica
+        self._hit_timer -= dt
+        if self._hit_timer <= 0.0:
+            self._after_hit()
 
-        """# Temporizador del nivel (90 s)
-        self._time_left -= dt
-        if self._time_left <= 0:
-            ...  # fin de nivel por tiempo
-
-        # Duración del modo asustado de los fantasmas
-        self._frightened_timer -= dt
-        if self._frightened_timer <= 0:
-            self._status = Status.CHASE
-
-        # Respawn de un fantasma comido (5 o 10 s)
-        self._respawn_timer -= dt """
+    def _update_level_complete(self, dt: float) -> None:
+        self._level_complete_timer = max(
+            0.0, self._level_complete_timer - dt)
+        if self._level_complete_timer <= 0.0:
+            self._advance_level()
 
     def _on_ghost_hit(self) -> None:
         self._pacman.lose_life()
         self._hit_timer = self._HIT_DELAY
+        self._phase = Phase.HIT
 
     def _after_hit(self) -> None:
         if self._pacman.getLives() <= 0:
             self._finish_game(victory=False)
             return
         self._pacman.respawn()
-        # self._started = False # espera a que el jugador pulse una tecla
+        self._phase = Phase.PLAYING      # el reloj sigue corriendo
 
     def _advance_level(self) -> None:
         self._level_num += 1
@@ -185,17 +211,18 @@ class GameScreen(Screen):
         self._level._score = saved_score
         self._pacman = self._level.getPacman()
         self._pacman._lives = saved_lives
+        self._ghosts = self._level.getGhosts()
 
         self._view = GameView(self._level)
         self.on_enter()
         self._time = 300.0
         self._ready_timer = 1.0
-        self._started = False
+        self._phase = Phase.READY
 
     def draw(self, surface: pygame.Surface) -> None:
         self._view.draw(surface, self._time, self._level_num,
-                        self._ready_timer > 0.0,
-                        self._level_complete_timer > 0.0)
+                        self._phase == Phase.READY,
+                        self._phase == Phase.LEVEL_COMPLETE)
 
     def _finish_game(self, victory: bool = False) -> None:
         self._manager.switch(

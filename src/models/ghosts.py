@@ -35,6 +35,8 @@ class Color(Enum):
 
 class Ghost(ABC):
 
+    _SPEED = 1.0
+
     _coords: tuple[int, int]
     _edible: bool
     _respawn_point: tuple[int, int]
@@ -43,6 +45,8 @@ class Ghost(ABC):
     _personality: Personality
     _direction: Directions
     _respawn_timer: float
+    _move_progress: float
+    _prev_coords: tuple[int, int]
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
 
@@ -52,6 +56,8 @@ class Ghost(ABC):
         self._status = Status.START
         self._direction = Directions.EAST
         self._respawn_timer = 0.0
+        self._move_progress = 1.0
+        self._prev_coords = p_coords
 
     def getCoords(self) -> tuple[int, int]:
         return self._coords
@@ -86,8 +92,27 @@ class Ghost(ABC):
             if self._respawn_timer <= 0.0:
                 self.setStatus(Status.CHASE)
 
+    def _move(self, direction: Directions, dt: float) -> bool:
+
+        x, y = self._coords
+        dx, dy = direction.value
+
+        if self._move_progress < 1.0:
+            self._move_progress += self._SPEED * dt
+
+        if self._move_progress >= 1.0:
+            rest = self._move_progress - 1.0
+            self._move_progress = min(rest, 0.99)
+            self._coords = (x + dx, y + dy)
+            self._prev_coords = (x, y)
+            self._direction = direction
+
     # @abstractmethod
-    def chase_target(self, target: tuple[int, int], level: "Level") -> None:
+
+    def chase_target(
+            self, target: tuple[int, int],
+            level: "Level", dt: float) -> None:
+
         x, y = self._coords
         t_x, t_y = target
         cell = level.getMaze().getCell(x, y)
@@ -101,13 +126,24 @@ class Ghost(ABC):
                 d for d in valid_dirs if d != self._direction.opposite
             ]
 
-        self._direction = min(
+        best_direction = min(
             valid_dirs,
             key=lambda d: (
                 (x + d.value[0] - t_x) ** 2
                 + (y + d.value[1] - t_y) ** 2
             ),
         )
+
+        self._move(best_direction, dt)
+
+    def getVisualCoords(self) -> tuple[float, float]:
+
+        prev_x, prev_y = self._prev_coords
+        current_x, current_y = self._coords
+        x = prev_x + (current_x - prev_x) * self._move_progress
+        y = prev_y + (current_y - prev_y) * self._move_progress
+
+        return (x, y)
 
     # Test methods
 
@@ -126,6 +162,7 @@ class Blinky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+
 """     def chase_pacman(self) -> None:
         print("Direct chase") """
 
@@ -137,6 +174,7 @@ class Pinky(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
 
 """     def chase_pacman(self) -> None:
         print("Ambush chase") """
@@ -150,6 +188,7 @@ class Inky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+
 """     def chase_pacman(self) -> None:
         print("Unpredictible chase") """
 
@@ -161,6 +200,7 @@ class Clyde(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
 
 """     def chase_pacman(self) -> None:
         print("Indiferent chase") """

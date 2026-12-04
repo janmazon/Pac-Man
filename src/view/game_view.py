@@ -267,7 +267,7 @@ class GameView:
         }
         for ghost in self._level.getGhosts():
 
-            x, y = ghost.getCoords()
+            x, y = ghost.getVisualCoords()
             cx, cy = self.world_to_screen(x + 0.5, y + 0.5)
             status = ghost.getStatus()
 
