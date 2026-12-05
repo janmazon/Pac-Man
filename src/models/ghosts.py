@@ -12,7 +12,6 @@ class Status(Enum):
     FRIGHTENED = "frightened"
     EATEN = "eaten"
     SPAWN = "spawn"
-    FROZEN = "frozen"
     START = "start"
 
 
@@ -48,6 +47,7 @@ class Ghost(ABC):
     _respawn_timer: float
     _move_progress: float
     _prev_coords: tuple[int, int]
+    _frozen: bool
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
 
@@ -59,6 +59,7 @@ class Ghost(ABC):
         self._respawn_timer = 0.0
         self._move_progress = 1.0
         self._prev_coords = p_coords
+        self._frozen: bool = False
 
     @property
     def _speed(self) -> float:
@@ -97,6 +98,12 @@ class Ghost(ABC):
     def setEaten(self, respawn_delay: float = 5.0) -> None:
         self.setStatus(Status.EATEN)
         self._respawn_timer = respawn_delay
+
+    def toggle_freeze(self) -> None:
+        self._frozen = not self._frozen
+
+    def isFrozen(self) -> bool:
+        return self._frozen
 
     def _move(self, direction: Directions, dt: float) -> None:
 

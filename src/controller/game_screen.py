@@ -110,13 +110,17 @@ class GameScreen(Screen):
             case Cheats.EXTRA_LIVES:
                 self._pacman.increase_lives()
             case Cheats.GHOST_FREEZE:
-                print("TODO: Freeze Ghosts")
+                self._freeze_ghosts()
             case Cheats.INCREASE_SPEED:
                 self._pacman.increase_speed()
             case Cheats.INVINCIBILITY:
                 self._pacman.change_invincibility()
             case Cheats.GAME_OVER:
                 self._finish_game(victory=False)
+
+    def _freeze_ghosts(self) -> None:
+        for ghost in self._ghosts:
+            ghost.toggle_freeze()
 
     def update(self, dt: float) -> None:
         match self._phase:
@@ -156,6 +160,8 @@ class GameScreen(Screen):
     def _update_ghosts(self, dt: float) -> None:
         target = self._pacman.getCoords()
         for ghost in self._ghosts:
+            if ghost.isFrozen():
+                continue
             match ghost.getStatus():
                 case (Status.CHASE | Status.FRIGHTENED):
                     ghost.chase_target(target, self._level, dt)
