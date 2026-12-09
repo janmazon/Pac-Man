@@ -39,7 +39,7 @@ class PauseScreen(Screen):
 
         if event.key == pygame.K_ESCAPE or event.key == pygame.K_SPACE:
             self._manager.pop()
-        if event.key == pygame.K_UP or event.key == pygame.K_w:
+        elif event.key == pygame.K_UP or event.key == pygame.K_w:
             self._selected = (self._selected - 1) % len(self._OPTIONS)
         elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
             self._selected = (self._selected + 1) % len(self._OPTIONS)

@@ -55,9 +55,8 @@ class FinishGameScreen(Screen):
 
         name = self._name.strip()
         if not name:
-            if not name:
-                self._view.show_error()
-                return
+            self._view.show_error()
+            return
 
         scores = self._manager._highscores
         scores.append(Highscore(name=name, score=self._score))

@@ -87,6 +87,7 @@ class GameScreen(Screen):
 
         if event.key == pygame.K_SPACE:
             self._manager.push(PauseScreen(self._manager))
+            return
 
         if not self._can_move:
             return
