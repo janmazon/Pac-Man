@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import ValidationError
 from pathlib import Path
 import sys
-from src.models import GameConfig
+from src.models import GameConfig, LevelConfig
 
 
 class Parser:
@@ -120,24 +120,70 @@ class Parser:
 
         return GameConfig()
 
+    @staticmethod
     def _parse_int(data: dict[str, Any], key: str, default: int,
                    min_val: int, max_val: int) -> int:
         if key not in data:
             print(f"Warning: {key} is not defined. Default will be used")
             return default
 
-        for (_, value) in data:
-            if value is not int or value is bool:
-                print(f"Warning: invalid type {value}")
-                return default
-            if value < min_val:
-                print(f"Warning: {key} is smaller than {min_val}")
-                return min_val
-            elif value > max_val:
-                print(f"Warning: {key} is bigger than {max_val}")
-                return max_val
-            else:
-                return value
+        value = data[key]
 
-    def _parse_float:
-    def _parse_str:
+        if isinstance(value, bool) or not isinstance(value, int):
+            print(f"Warning: invalid type {value}")
+            return default
+
+        if value < min_val:
+            print(f"Warning: {key} is smaller than {min_val}")
+            return min_val
+        elif value > max_val:
+            print(f"Warning: {key} is bigger than {max_val}")
+            return max_val
+        else:
+            return value
+
+    @staticmethod
+    def _parse_float(data: dict[str, Any], key: str, default: float,
+                     min_val: float, max_val: float) -> float:
+        if key not in data:
+            print(f"Warning: {key} is not defined. Default will be used")
+            return default
+
+        value = data[key]
+
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            print(f"Warning: invalid type {value}")
+            return default
+
+        value = float(value)
+
+        if value < min_val:
+            print(f"Warning: {key} is smaller than {min_val}")
+            return min_val
+        elif value > max_val:
+            print(f"Warning: {key} is bigger than {max_val}")
+            return max_val
+        else:
+            return value
+
+    @staticmethod
+    def _parse_str(data: dict[str, Any], key: str, default: str) -> str:
+        if key not in data:
+            print(f"Warning: {key} is not defined. Default will be used")
+            return default
+
+        value = data[key]
+
+        if not isinstance(value, str) or not value.strip():
+            print(f"Warning: {key} is not valid. Default will be used")
+            return default
+
+        if key == "highscore_filename":
+            if not value.strip().lower().endswith(".json"):
+                print(f"Warning: {key} is not valid. Default will be used")
+                return default
+
+        return value.strip()
+
+    @classmethod
+    def _parse_levels(cls, data: dict[str, Any]) -> tuple[LevelConfig, ...]:
