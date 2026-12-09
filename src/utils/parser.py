@@ -3,6 +3,8 @@ import json
 from typing import Any
 from pydantic import ValidationError
 from pathlib import Path
+import sys
+from src.models import GameConfig
 
 
 class Parser:
@@ -48,3 +50,94 @@ class Parser:
                 json.dump(data, file, indent=4, ensure_ascii=False)
         except OSError as e:
             print(f"Error saving {path}: {e}")
+
+    @staticmethod
+    def _strip_comments(raw_text: str) -> str:
+        result: list[str] = []
+        in_string: bool = False
+        escaped: bool = False
+        i: int = 0
+
+        while i < len(raw_text):
+            char = raw_text[i]
+            next_char = raw_text[i + 1] if i + 1 < len(raw_text) else ""
+
+            if in_string:
+                result.append(char)
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                i += 1
+                continue
+
+            if char == '"':
+                in_string = True
+                result.append(char)
+                i += 1
+
+            elif char == '#' or (char == '/' and next_char == '/'):
+                while i < len(raw_text) and raw_text[i] != '\n':
+                    i += 1
+
+            elif char == '/' and next_char == '*':
+                i += 2
+                while i + 1 < len(raw_text) and not (raw_text[i] == '*' and
+                                                     raw_text[i + 1] == '/'):
+                    i += 1
+                i += 2
+
+            else:
+                result.append(char)
+                i += 1
+
+        return "".join(result)
+
+    @classmethod
+    def load_config(cls, path: str) -> GameConfig:
+        file_path = Path(path)
+        if file_path.suffix.lower() != ".json":
+            print(f"Error: The file {file_path} must be a .json")
+            sys.exit(1)
+
+        try:
+            with open(path, "r", encoding="UTF-8") as file:
+                raw_text: str = file.read()
+
+            clean_text = cls._strip_comments(raw_text)
+            data = json.loads(clean_text)
+
+            if not isinstance(data, dict):
+                print("Error: JSON object must be a dictionary")
+                return GameConfig()
+
+        except (FileNotFoundError, PermissionError,
+                OSError, json.JSONDecodeError) as e:
+            print(f"Error: {e}")
+            sys.exit(1)
+
+        return GameConfig()
+
+    def _parse_int(data: dict[str, Any], key: str, default: int,
+                   min_val: int, max_val: int) -> int:
+        if key not in data:
+            print(f"Warning: {key} is not defined. Default will be used")
+            return default
+
+        for (_, value) in data:
+            if value is not int or value is bool:
+                print(f"Warning: invalid type {value}")
+                return default
+            if value < min_val:
+                print(f"Warning: {key} is smaller than {min_val}")
+                return min_val
+            elif value > max_val:
+                print(f"Warning: {key} is bigger than {max_val}")
+                return max_val
+            else:
+                return value
+
+    def _parse_float:
+    def _parse_str:
