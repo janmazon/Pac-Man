@@ -54,6 +54,9 @@ class Cell:
             case Directions.WEST:
                 return self._W == 1
 
+    def is_42(self) -> bool:
+        return self._is_42
+
     def __str__(self) -> str:
 
         return (f"W={self._W}-S={self._S}-E={self._E}-N={self._N}")

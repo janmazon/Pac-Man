@@ -28,6 +28,7 @@ class Level():
         self._frightened_duration = duration
         self._frightened_timer: float = 0.0
         self._points_ghost = points_ghost
+        self._precompute_home_maps()
 
     def getMaze(self) -> Maze:
         return self._maze
@@ -141,6 +142,11 @@ class Level():
 
     def activate_cheats(self) -> None:
         self._cheats = True
+
+    def _precompute_home_maps(self) -> None:
+
+        for ghost in self._ghosts:
+            self._maze.get_distance_map(ghost.getRespawn())
 
     # Test methods
 
