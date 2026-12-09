@@ -12,7 +12,6 @@ class Status(Enum):
     FRIGHTENED = "frightened"
     EATEN = "eaten"
     SPAWN = "spawn"
-    FROZEN = "frozen"
     START = "start"
 
 
@@ -35,6 +34,9 @@ class Color(Enum):
 
 class Ghost(ABC):
 
+    _NORMAL_SPEED: float = 1.5
+    _EATEN_SPEED_FACTOR: float = 5.0
+
     _coords: tuple[int, int]
     _edible: bool
     _respawn_point: tuple[int, int]
@@ -43,6 +45,9 @@ class Ghost(ABC):
     _personality: Personality
     _direction: Directions
     _respawn_timer: float
+    _move_progress: float
+    _prev_coords: tuple[int, int]
+    _frozen: bool
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
 
@@ -52,6 +57,15 @@ class Ghost(ABC):
         self._status = Status.START
         self._direction = Directions.EAST
         self._respawn_timer = 0.0
+        self._move_progress = 1.0
+        self._prev_coords = p_coords
+        self._frozen: bool = False
+
+    @property
+    def _speed(self) -> float:
+        if self._status == Status.EATEN:
+            return self._NORMAL_SPEED * self._EATEN_SPEED_FACTOR
+        return self._NORMAL_SPEED
 
     def getCoords(self) -> tuple[int, int]:
         return self._coords
@@ -72,22 +86,45 @@ class Ghost(ABC):
         self._status = status
         self._edible = (self._status == Status.FRIGHTENED)
 
+    def getRespawn(self) -> tuple[int, int]:
+        return self._respawn_point
+
+    def setRespawn(self, coords: tuple[int, int]) -> None:
+        self._respawn_point = coords
+
     def isEdible(self) -> bool:
         return self._status == Status.FRIGHTENED
 
     def setEaten(self, respawn_delay: float = 5.0) -> None:
         self.setStatus(Status.EATEN)
-        self._coords = self._respawn_point
         self._respawn_timer = respawn_delay
 
-    def update(self, dt: float) -> None:
-        if self._status == Status.EATEN:
-            self._respawn_timer = max(0.0, self._respawn_timer - dt)
-            if self._respawn_timer <= 0.0:
-                self.setStatus(Status.CHASE)
+    def toggle_freeze(self) -> None:
+        self._frozen = not self._frozen
+
+    def isFrozen(self) -> bool:
+        return self._frozen
+
+    def _move(self, direction: Directions, dt: float) -> None:
+
+        x, y = self._coords
+        dx, dy = direction.value
+
+        if self._move_progress < 1.0:
+            self._move_progress += self._speed * dt
+
+        if self._move_progress >= 1.0:
+            rest = self._move_progress - 1.0
+            self._move_progress = min(rest, 0.99)
+            self._coords = (x + dx, y + dy)
+            self._prev_coords = (x, y)
+            self._direction = direction
 
     # @abstractmethod
-    def chase_target(self, target: tuple[int, int], level: "Level") -> None:
+    def chase_target(
+            self, target: tuple[int, int],
+            level: "Level", dt: float) -> None:
+
         x, y = self._coords
         t_x, t_y = target
         cell = level.getMaze().getCell(x, y)
@@ -101,13 +138,49 @@ class Ghost(ABC):
                 d for d in valid_dirs if d != self._direction.opposite
             ]
 
-        self._direction = min(
-            valid_dirs,
-            key=lambda d: (
-                (x + d.value[0] - t_x) ** 2
-                + (y + d.value[1] - t_y) ** 2
-            ),
-        )
+        if self._status == Status.FRIGHTENED:
+            best_direction = max(
+                valid_dirs,
+                key=lambda d: (
+                    (x + d.value[0] - t_x) ** 2
+                    + (y + d.value[1] - t_y) ** 2
+                ),
+            )
+        else:
+            best_direction = min(
+                valid_dirs,
+                key=lambda d: (
+                    (x + d.value[0] - t_x) ** 2
+                    + (y + d.value[1] - t_y) ** 2
+                ),
+            )
+
+        self._move(best_direction, dt)
+
+    def return_home(self, level: "Level", dt: float) -> None:
+        """Run to the respawn point; once there, count the respawn timer."""
+        if self._coords != self._respawn_point:
+            self.chase_target(self._respawn_point, level, dt)
+            return
+
+        # _coords ya es el destino, pero visualmente puede faltar un tramo
+        if self._move_progress < 1.0:
+            self._move_progress = min(
+                1.0, self._move_progress + self._speed * dt)
+            return
+
+        self._respawn_timer = max(0.0, self._respawn_timer - dt)
+        if self._respawn_timer <= 0.0:
+            self.setStatus(Status.CHASE)
+
+    def getVisualCoords(self) -> tuple[float, float]:
+
+        prev_x, prev_y = self._prev_coords
+        current_x, current_y = self._coords
+        x = prev_x + (current_x - prev_x) * self._move_progress
+        y = prev_y + (current_y - prev_y) * self._move_progress
+
+        return (x, y)
 
     # Test methods
 
@@ -126,6 +199,7 @@ class Blinky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+
 """     def chase_pacman(self) -> None:
         print("Direct chase") """
 
@@ -137,6 +211,7 @@ class Pinky(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
 
 """     def chase_pacman(self) -> None:
         print("Ambush chase") """
@@ -150,6 +225,7 @@ class Inky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+
 """     def chase_pacman(self) -> None:
         print("Unpredictible chase") """
 
@@ -161,6 +237,7 @@ class Clyde(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
 
 """     def chase_pacman(self) -> None:
         print("Indiferent chase") """
