@@ -4,6 +4,7 @@ from .ghosts import Ghost, Status
 from .directions import Directions
 from src.factories import GhostFactory
 from .cell import PelletType
+from .config import GameConfig
 
 
 class Level():
@@ -16,18 +17,17 @@ class Level():
     _cheats: bool
 
     def __init__(self, mazegen: list[list[int]],
-                 points_pellet: int = 10, points_super: int = 50, duration:
-                 float = 15.0, points_ghost: int = 200) -> None:
+                 cfg: GameConfig = GameConfig()) -> None:
         self._maze = Maze(mazegen)
-        self._initialize_pacman()
+        self._initialize_pacman(cfg.lives)
         self._initialize_ghosts()
         self._score = 0
         self._cheats = False
-        self._points_pellet = points_pellet
-        self._points_super = points_super
-        self._frightened_duration = duration
+        self._points_pellet = cfg.points_pellet
+        self._points_super = cfg.points_superpellet
+        self._frightened_duration = cfg.frightened_duration
         self._frightened_timer: float = 0.0
-        self._points_ghost = points_ghost
+        self._points_ghost = cfg.points_ghost
         self._precompute_home_maps()
 
     def getMaze(self) -> Maze:
@@ -57,11 +57,11 @@ class Level():
     def setFrightenedTimer(self, timer: float) -> None:
         self._frightened_timer = timer
 
-    def _initialize_pacman(self) -> None:
+    def _initialize_pacman(self, lives: int = 3) -> None:
 
         center_x = self._maze.getWidth() // 2
         center_y = self._maze.getHeight() // 2
-        self._pacman = PacMan((center_x, center_y), 3)
+        self._pacman = PacMan((center_x, center_y), lives)
 
     def _initialize_ghosts(self) -> None:
 

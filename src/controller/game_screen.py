@@ -54,13 +54,14 @@ class GameScreen(Screen):
     def __init__(self, manager: "ScreenManager", level: Level) -> None:
 
         super().__init__(manager)
+        cfg = manager.cfg
         self._level = level
         self._view = GameView(level)
         self._pacman = level.getPacman()
         self._ghosts = level.getGhosts()
-        self._time: float = 300.0
+        self._time: float = cfg.level_max_time
         self._level_num: int = 1
-        self._max_levels: int = 5
+        self._max_levels: int = len(cfg.levels)
         self._ready_timer: float = 1.0
         self._level_complete_timer: float = 0.0
         self._phase = Phase.READY
@@ -87,6 +88,7 @@ class GameScreen(Screen):
 
         if event.key == pygame.K_SPACE:
             self._manager.push(PauseScreen(self._manager))
+            return
 
         if not self._can_move:
             return
@@ -218,13 +220,15 @@ class GameScreen(Screen):
             self._finish_game(victory=True)
             return
 
+        cfg = self._manager.cfg
+        level_cfg = cfg.levels[self._level_num - 1]
         saved_score = self._level.getScore()
         saved_lives = self._pacman.getLives()
 
-        maze_gen = MazeGenerator()
+        maze_gen = MazeGenerator(size=(level_cfg.width, level_cfg.height))
         maze_gen.generate()
 
-        self._level = Level(maze_gen.maze)
+        self._level = Level(maze_gen.maze, cfg=cfg)
         self._level._score = saved_score
         self._pacman = self._level.getPacman()
         self._pacman._lives = saved_lives
@@ -232,7 +236,7 @@ class GameScreen(Screen):
 
         self._view = GameView(self._level)
         self.on_enter()
-        self._time = 300.0
+        self._time = cfg.level_max_time
         self._ready_timer = 1.0
         self._phase = Phase.READY
 

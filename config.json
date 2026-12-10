@@ -1,0 +1,24 @@
+# Pac-Man configuration
+
+{
+    "highscore_filename": "data/highscores.json",
+    "lives": 3,
+    "points_pellet": 10,
+    "points_superpellet": 50,
+    "points_ghost": 200,
+    "frightened_duration": 10.0,
+    "level_max_time": 90,
+    "seed": 42,
+    "levels": [
+        {"width": 19, "height": 11},
+        {"width": 19, "height": 11},
+        {"width": 23, "height": 13},
+        {"width": 23, "height": 13},
+        {"width": 23, "height": 13},
+        {"width": 27, "height": 15},
+        {"width": 27, "height": 15},
+        {"width": 27, "height": 15},
+        {"width": 31, "height": 17},
+        {"width": 31, "height": 17}
+    ]
+}

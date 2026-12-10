@@ -15,9 +15,10 @@ def show_cheats() -> None:
 
 def main() -> None:
 
-    highscores = Parser.load_highscores()
+    cfg = Parser.load_config("config.json")
+    highscores = Parser.load_highscores(cfg.highscore_filename)
     show_cheats()
-    App().run(highscores)
+    App(cfg).run(highscores)
 
 
 if __name__ == "__main__":

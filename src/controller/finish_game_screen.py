@@ -55,9 +55,8 @@ class FinishGameScreen(Screen):
 
         name = self._name.strip()
         if not name:
-            if not name:
-                self._view.show_error()
-                return
+            self._view.show_error()
+            return
 
         scores = self._manager._highscores
         scores.append(Highscore(name=name, score=self._score))
@@ -67,7 +66,7 @@ class FinishGameScreen(Screen):
         # con esto volvemos a 10
         scores[:] = scores[:10]
 
-        Parser.save_highscores(scores)
+        Parser.save_highscores(scores, self._manager.cfg.highscore_filename)
         self._manager.switch(MainMenuScreen(self._manager))
 
     def update(self, dt: float) -> None:

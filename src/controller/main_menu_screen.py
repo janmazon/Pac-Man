@@ -70,11 +70,12 @@ class MainMenuScreen(Screen):
         """Run the action of the chosen option."""
         option = self._OPTIONS[index]
         if option == MainOptions.START:
-            maze_gen = MazeGenerator()
-            maze_gen.generate()
-            # seed = maze_gen._seed
-            level = Level(maze_gen.maze)
-            # print(f"Seed={seed}")
+            cfg = self._manager.cfg
+            level_cfg = cfg.levels[0]
+            maze_gen = MazeGenerator(
+                size=(level_cfg.width, level_cfg.height),
+                seed=cfg.seed)
+            level = Level(maze_gen.maze, cfg=cfg)
             self._manager.switch(GameScreen(self._manager, level))
         elif option == MainOptions.HIGHSCORES:
             self._manager.push(HighscoresScreen(self._manager))
