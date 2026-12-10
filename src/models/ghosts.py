@@ -157,10 +157,25 @@ class Ghost(ABC):
 
         self._move(best_direction, dt)
 
+    def _next_direction_home(self, level: "Level") -> Directions:
+        maze = level.getMaze()
+        respawn_map = maze.get_distance_map(self._respawn_point)
+        neighbours = maze.get_accessible_neighbours(*self._coords)
+
+        distances: list[tuple[Directions, int]] = []
+        for direction, (nx, ny) in neighbours:
+            distance = respawn_map[ny][nx]
+            if distance != maze.UNREACHABLE:
+                distances.append((direction, distance))
+
+        best_direction, _ = min(distances, key=lambda pair: pair[1])
+        return best_direction
+
     def return_home(self, level: "Level", dt: float) -> None:
         """Run to the respawn point; once there, count the respawn timer."""
         if self._coords != self._respawn_point:
-            self.chase_target(self._respawn_point, level, dt)
+            direction = self._next_direction_home(level)
+            self._move(direction, dt)
             return
 
         # _coords ya es el destino, pero visualmente puede faltar un tramo

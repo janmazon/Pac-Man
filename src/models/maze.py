@@ -77,9 +77,9 @@ class Maze():
             return self._distance_maps.get(target)
 
         distance_map = self._calculate_distance_map(target)
-        if target == (0, 0):
-            print(
-                f"Mapa de distancias inicializado para {target}:\n{distance_map}")
+        self._distance_maps[target] = distance_map
+
+        return distance_map
 
     def _calculate_distance_map(
             self, target: tuple[int, int]) -> list[list[int]]:
