@@ -1,15 +1,26 @@
 from .screen import Screen
 import pygame
 from src.models import Highscore
+from src.utils import GameConfig
 
 
 class ScreenManager:
     """Keeps a stack of screens; only the top one receives input/updates."""
     _highscores: list[Highscore]
+    _cfg: GameConfig
 
-    def __init__(self, highscores: list[Highscore]) -> None:
+    def __init__(self, highscores: list[Highscore], cfg: GameConfig) -> None:
         self._stack: list[Screen] = []
         self._highscores = highscores
+        self._cfg = cfg
+
+    @property
+    def cfg(self) -> GameConfig:
+        return self._cfg
+
+    @property
+    def highscores(self) -> list[Highscore]:
+        return self._highscores
 
     def push(self, screen: Screen) -> None:
         """Put a screen on top (e.g. pause over the game)."""

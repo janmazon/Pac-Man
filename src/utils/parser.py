@@ -1,10 +1,9 @@
-from src.models import Highscore
 import json
+import sys
+from pathlib import Path
 from typing import Any
 from pydantic import ValidationError
-from pathlib import Path
-import sys
-from src.models import GameConfig, LevelConfig
+from src.models import Highscore, GameConfig, LevelConfig
 
 
 class Parser:
@@ -102,6 +101,8 @@ class Parser:
             print(f"Error: The file {file_path} must be a .json")
             sys.exit(1)
 
+        defaults = GameConfig()
+
         try:
             with open(path, "r", encoding="UTF-8") as file:
                 raw_text: str = file.read()
@@ -110,15 +111,34 @@ class Parser:
             data = json.loads(clean_text)
 
             if not isinstance(data, dict):
-                print("Error: JSON object must be a dictionary")
-                return GameConfig()
+                print("Error: JSON root must be a dictionary. "
+                      "Using defaults")
+                return defaults
 
         except (FileNotFoundError, PermissionError,
                 OSError, json.JSONDecodeError) as e:
             print(f"Error: {e}")
             sys.exit(1)
 
-        return GameConfig()
+        return GameConfig(
+            highscore_filename=cls._parse_str(data, "highscore_filename",
+                                              defaults.highscore_filename),
+            lives=cls._parse_int(data, "lives", defaults.lives, 1, 10),
+            points_pellet=cls._parse_int(data, "points_pellet",
+                                         defaults.points_pellet, 1, 10000),
+            points_superpellet=cls._parse_int(data, "points_superpellet",
+                                              defaults.points_superpellet,
+                                              1, 10000),
+            points_ghost=cls._parse_int(data, "points_ghost",
+                                        defaults.points_ghost, 1, 10000),
+            frightened_duration=cls._parse_float(data, "frightened_duration",
+                                                 defaults.frightened_duration,
+                                                 1.0, 60.0),
+            level_max_time=cls._parse_float(data, "level_max_time",
+                                            defaults.level_max_time,
+                                            10.0, 3600.0),
+            seed=cls._parse_int(data, "seed", defaults.seed, 0, 999999),
+            levels=cls._parse_levels(data))
 
     @staticmethod
     def _parse_int(data: dict[str, Any], key: str, default: int,
@@ -130,14 +150,17 @@ class Parser:
         value = data[key]
 
         if isinstance(value, bool) or not isinstance(value, int):
-            print(f"Warning: invalid type {value}")
+            print(f"Warning: invalid type for '{key}'. "
+                  f"Using default ({default})")
             return default
 
         if value < min_val:
-            print(f"Warning: {key} is smaller than {min_val}")
+            print(f"Warning: {key} is smaller than {min_val} "
+                  f"Adjusted to {min_val}")
             return min_val
         elif value > max_val:
-            print(f"Warning: {key} is bigger than {max_val}")
+            print(f"Warning: {key} is bigger than {max_val} "
+                  f"Adjusted to {max_val}")
             return max_val
         else:
             return value
@@ -152,16 +175,19 @@ class Parser:
         value = data[key]
 
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            print(f"Warning: invalid type {value}")
+            print(f"Warning: invalid type for '{key}'. "
+                  f"Using default ({default})")
             return default
 
         value = float(value)
 
         if value < min_val:
-            print(f"Warning: {key} is smaller than {min_val}")
+            print(f"Warning: {key} is smaller than {min_val} "
+                  f"Adjusted to {min_val}")
             return min_val
         elif value > max_val:
-            print(f"Warning: {key} is bigger than {max_val}")
+            print(f"Warning: {key} is bigger than {max_val} "
+                  f"Adjusted to {max_val}")
             return max_val
         else:
             return value
@@ -187,3 +213,45 @@ class Parser:
 
     @classmethod
     def _parse_levels(cls, data: dict[str, Any]) -> tuple[LevelConfig, ...]:
+        raw_levels = data.get("levels")
+
+        if not isinstance(raw_levels, list) or not raw_levels:
+            print("Warning: 'levels' must be a non-empty list. "
+                  "Default levels will be used")
+            return GameConfig().levels
+
+        levels: list[LevelConfig] = []
+
+        for idx, level in enumerate(raw_levels):
+
+            if not isinstance(level, dict):
+                print(f"Warning: Level {idx} is not a valid dictionary "
+                      f"and will be skipped")
+                continue
+
+            width = cls._parse_int(level, "width", default=19,
+                                   min_val=19, max_val=51)
+            height = cls._parse_int(level, "height", default=11,
+                                    min_val=11, max_val=35)
+
+            if width % 2 == 0:
+                width -= 1
+                print(f"Warning: Level {idx} width must be odd. "
+                      f"Adjusted to {width}")
+
+            if height % 2 == 0:
+                height -= 1
+                print(f"Warning: Level {idx} height must be odd. "
+                      f"Adjusted to {height}")
+
+            levels.append(LevelConfig(width=width, height=height))
+
+        if len(levels) < 10:
+            print("Warning: fewer than 10 levels. Padding to 10")
+            while len(levels) < 10:
+                if levels:
+                    levels.append(levels[-1])
+                else:
+                    levels.append(LevelConfig())
+
+        return tuple(levels)

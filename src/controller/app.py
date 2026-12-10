@@ -3,7 +3,7 @@ import pygame
 from .screen_manager import ScreenManager
 from .main_menu_screen import MainMenuScreen
 from src.models import Highscore
-from src.utils import AssetManager
+from src.utils import AssetManager, GameConfig
 
 
 class App:
@@ -11,7 +11,8 @@ class App:
 
     _FPS: int = 60
 
-    def __init__(self) -> None:
+    def __init__(self, cfg: GameConfig) -> None:
+        self._cfg: GameConfig = cfg
         self._running: bool = False
 
     def run(self, highscores: list[Highscore]) -> None:
@@ -24,7 +25,7 @@ class App:
             AssetManager.preload_all()
             clock = pygame.time.Clock()
 
-            manager = ScreenManager(highscores)
+            manager = ScreenManager(highscores, self._cfg)
             manager.switch(MainMenuScreen(manager))
 
             self._running = True

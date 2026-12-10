@@ -66,7 +66,7 @@ class FinishGameScreen(Screen):
         # con esto volvemos a 10
         scores[:] = scores[:10]
 
-        Parser.save_highscores(scores)
+        Parser.save_highscores(scores, self._manager.cfg.highscore_filename)
         self._manager.switch(MainMenuScreen(self._manager))
 
     def update(self, dt: float) -> None:
