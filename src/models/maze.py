@@ -1,5 +1,4 @@
 from .cell import Cell, PelletType
-from .ghosts import Ghost
 from .directions import Directions
 from collections import deque
 
@@ -74,21 +73,20 @@ class Maze():
         """Return the map to `target`; compute and store it if missing."""
 
         if target in self._distance_maps:
-            return self._distance_maps.get(target)
+            return self._distance_maps[target]
 
-        distance_map = self._calculate_distance_map(target)
+        distance_map = self.calculate_distance_map(target)
         self._distance_maps[target] = distance_map
-
         return distance_map
 
-    def _calculate_distance_map(
+    def calculate_distance_map(
             self, target: tuple[int, int]) -> list[list[int]]:
         """BFS from `target`; fills every reachable cell."""
         distance_map = self._new_distance_grid()
         tx, ty = target
         if not self.is_inside(tx, ty) or self._is_42(tx, ty):
             return distance_map
-        queue = deque()
+        queue: deque[tuple[int, int]] = deque()
         queue.append(target)
         distance_map[ty][tx] = 0
         while queue:
@@ -98,22 +96,16 @@ class Maze():
             new_distance = distance + 1
             neighbours_list = self.get_accessible_neighbours(ex, ey)
 
-            for _, neighbour in neighbours_list:
-                nx, ny = neighbour
-                neighbour_distance = distance_map[ny][nx]
-                if neighbour_distance != -1:
-                    if new_distance < neighbour_distance:
-                        distance_map[ny][nx] = new_distance
-                else:
-                    queue.append(neighbour)
+            for _, (nx, ny) in neighbours_list:
+                if distance_map[ny][nx] == self.UNREACHABLE:
                     distance_map[ny][nx] = new_distance
+                    queue.append((nx, ny))
+
         return distance_map
 
     def _new_distance_grid(self) -> list[list[int]]:
         """ Grid of height x width filled with UNREACHABLE. """
-        rows = self._height    # filas    -> y -> primer índice  -> len(grid)
-
-        # columnas -> x -> segundo índice -> len(grid[0])
+        rows = self._height
         cols = self._width
 
         grid: list[list[int]] = []
@@ -130,7 +122,8 @@ class Maze():
     def get_accessible_neighbours(
         self, x: int, y: int
     ) -> list[tuple[Directions, tuple[int, int]]]:
-        """Return (direction, (nx, ny)) for every neighbour reachable in one step.
+        """Return (direction, (nx, ny)) for every neighbour reachable in one
+        step.
 
         A neighbour is accessible if it is inside the maze, there is no wall
         between it and (x, y), and it is not part of the "42" block.
@@ -164,20 +157,6 @@ class Maze():
 
     def _is_42(self, x: int, y: int) -> bool:
         return self.getCell(x, y).is_42()
-
-    def _calculate_flood_fill(self, coords: tuple[int, int]) -> None:
-
-        x, y = coords
-        distance_map: list[list[int]] = [[]]
-
-        distance_map[x][y] = 0
-
-        self._calculate_neighbours(x, y, distance_map)
-
-    def _calculate_neighbours(self, x: int, y: int,
-                              distance_map: list[list[int]]) -> None:
-        """A method that will calculate the distance of the neighbours of the given coords (x, y)"""
-        pass
 
     # Test methods
 

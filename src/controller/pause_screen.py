@@ -8,7 +8,7 @@ from .instructions_screen import InstructionsScreen
 
 class PauseOptions(Enum):
     CONTINUE = "Continue"
-    CHEATS = "Cheats"
+    CHEATS = "Instructions"
     MAIN_MENU = "Main Menu"
     EXIT = "Exit Game"
 

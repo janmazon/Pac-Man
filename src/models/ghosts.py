@@ -48,6 +48,8 @@ class Ghost(ABC):
     _move_progress: float
     _prev_coords: tuple[int, int]
     _frozen: bool
+    _previous_target: tuple[int, int] | None
+    _chase_map: list[list[int]] | None
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
 
@@ -59,7 +61,9 @@ class Ghost(ABC):
         self._respawn_timer = 0.0
         self._move_progress = 1.0
         self._prev_coords = p_coords
-        self._frozen: bool = False
+        self._frozen = False
+        self._previous_target = None
+        self._chase_map = None
 
     @property
     def _speed(self) -> float:
@@ -120,7 +124,6 @@ class Ghost(ABC):
             self._prev_coords = (x, y)
             self._direction = direction
 
-    # @abstractmethod
     def chase_target(
             self, target: tuple[int, int],
             level: "Level", dt: float) -> None:
@@ -157,19 +160,34 @@ class Ghost(ABC):
 
         self._move(best_direction, dt)
 
-    def _next_direction_home(self, level: "Level") -> Directions:
+    def _best_direction(
+            self, level: "Level", distance_map: list[list[int]],
+            avoid_reverse: bool) -> Directions:
+        """Direction of the neighbour with the smallest distance."""
         maze = level.getMaze()
-        respawn_map = maze.get_distance_map(self._respawn_point)
         neighbours = maze.get_accessible_neighbours(*self._coords)
+
+        if avoid_reverse and len(neighbours) > 1:
+            opposite = self._direction.opposite
+            neighbours = [n for n in neighbours if n[0] != opposite]
 
         distances: list[tuple[Directions, int]] = []
         for direction, (nx, ny) in neighbours:
-            distance = respawn_map[ny][nx]
+            distance = distance_map[ny][nx]
             if distance != maze.UNREACHABLE:
                 distances.append((direction, distance))
 
+        # TODO 3: si no hay candidatos, devolver None
+        if not distances:
+            print(
+                f"SIN CANDIDATOS en {self._coords}, objetivo {self._previous_target}")
         best_direction, _ = min(distances, key=lambda pair: pair[1])
+
         return best_direction
+
+    def _next_direction_home(self, level: "Level") -> Directions:
+        respawn_map = level.getMaze().get_distance_map(self._respawn_point)
+        return self._best_direction(level, respawn_map, avoid_reverse=False)
 
     def return_home(self, level: "Level", dt: float) -> None:
         """Run to the respawn point; once there, count the respawn timer."""
@@ -187,6 +205,21 @@ class Ghost(ABC):
         self._respawn_timer = max(0.0, self._respawn_timer - dt)
         if self._respawn_timer <= 0.0:
             self.setStatus(Status.CHASE)
+
+    @abstractmethod
+    def chase_target_tile(self, level: "Level") -> tuple[int, int]:
+        """Cell this ghost wants to reach while in CHASE mode."""
+
+    def chase(self, level: "Level", dt: float) -> None:
+        target = self.chase_target_tile(level)
+        if target != self._previous_target or self._chase_map is None:
+            print(f"[{self._personality.value}] recalculo: "
+                  f"{self._previous_target} -> {target}")
+            self._chase_map = level.getMaze().calculate_distance_map(target)
+            self._previous_target = target
+
+        direction = self._best_direction(level, self._chase_map, True)
+        self._move(direction, dt)
 
     def getVisualCoords(self) -> tuple[float, float]:
 
@@ -214,6 +247,9 @@ class Blinky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+    def chase_target_tile(self, level: "Level") -> tuple[int, int]:
+        return level.getPacman().getCoords()
+
 
 """     def chase_pacman(self) -> None:
         print("Direct chase") """
@@ -226,6 +262,9 @@ class Pinky(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
+    def chase_target_tile(self, level: "Level") -> tuple[int, int]:
+        return level.getPacman().getCoords()
 
 
 """     def chase_pacman(self) -> None:
@@ -240,6 +279,9 @@ class Inky(Ghost):
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
+    def chase_target_tile(self, level: "Level") -> tuple[int, int]:
+        return level.getPacman().getCoords()
+
 
 """     def chase_pacman(self) -> None:
         print("Unpredictible chase") """
@@ -252,6 +294,9 @@ class Clyde(Ghost):
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
+
+    def chase_target_tile(self, level: "Level") -> tuple[int, int]:
+        return level.getPacman().getCoords()
 
 
 """     def chase_pacman(self) -> None:
