@@ -236,9 +236,9 @@ class GameScreen(Screen):
             sys.exit(1)
 
         self._level = Level(maze_gen.maze, cfg=cfg)
-        self._level._score = saved_score
+        self._level.setScore(saved_score)
         self._pacman = self._level.getPacman()
-        self._pacman._lives = saved_lives
+        self._pacman.setLives(saved_lives)
         self._ghosts = self._level.getGhosts()
 
         self._view = GameView(self._level)

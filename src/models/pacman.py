@@ -45,6 +45,9 @@ class PacMan():
     def getLives(self) -> int:
         return self._lives
 
+    def setLives(self, lives: int) -> None:
+        self._lives = lives
+
     def getFacing(self) -> Directions:
         return self._facing
 

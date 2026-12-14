@@ -51,6 +51,9 @@ class Level():
     def getScore(self) -> int:
         return self._score
 
+    def setScore(self, score: int) -> None:
+        self._score = score
+
     def getFrightenedTimer(self) -> float:
         return self._frightened_timer
 
