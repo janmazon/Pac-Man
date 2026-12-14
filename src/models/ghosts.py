@@ -248,6 +248,10 @@ class Ghost(ABC):
         # TODO: si ninguno vale, devolver fallback
         return fallback
 
+    def teleport_to_respawn(self) -> None:
+        self._coords = self._respawn_point
+        self._prev_coords = self._respawn_point
+
     # Test methods
 
     def print_info(self) -> None:
