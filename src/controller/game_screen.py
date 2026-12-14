@@ -206,6 +206,8 @@ class GameScreen(Screen):
             return
         self._pacman.respawn()
         self._phase = Phase.PLAYING      # el reloj sigue corriendo
+        for ghost in self._ghosts:
+            ghost.teleport_to_respawn()
 
     def _touching_ghosts(self) -> list[Ghost]:
         """Ghosts whose sprite overlaps Pac-Man's right now."""
