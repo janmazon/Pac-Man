@@ -1,4 +1,5 @@
-from .controller import App
+import sys
+from src.controller import App
 from src.utils import Parser
 
 
@@ -15,7 +16,11 @@ def show_cheats() -> None:
 
 def main() -> None:
 
-    cfg = Parser.load_config("config.json")
+    if len(sys.argv) != 2:
+        print("Usage: python3 pac-man.py <config.json>")
+        sys.exit(1)
+
+    cfg = Parser.load_config(sys.argv[1])
     highscores = Parser.load_highscores(cfg.highscore_filename)
     show_cheats()
     App(cfg).run(highscores)

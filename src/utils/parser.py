@@ -18,7 +18,11 @@ class Parser:
                 raw = json.load(file)
                 if isinstance(raw, list):
                     data = raw
-        except (FileNotFoundError, json.JSONDecodeError, OSError) as e:
+
+        except FileNotFoundError:
+            return []
+
+        except (json.JSONDecodeError, OSError) as e:
             print(f"Error loading {path}: {e}")
             return []
 
@@ -31,7 +35,7 @@ class Parser:
 
         highscores.sort(key=lambda h: h.score, reverse=True)
 
-        return highscores
+        return highscores[:10]
 
     @staticmethod
     def save_highscores(highscores: list[Highscore],
@@ -39,6 +43,7 @@ class Parser:
 
         top_scores = sorted(
             highscores, key=lambda h: h.score, reverse=True)[:10]
+
         data: list[dict[str, Any]] = []
         for h in top_scores:
             data.append({"name": h.name.strip()[:10], "score": h.score})

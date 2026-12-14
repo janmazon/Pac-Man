@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING
 import pygame
 
 if TYPE_CHECKING:
-    from src.view import ViewController
+    from .screen_manager import ScreenManager
 
 
 class Screen(ABC):
     """Base class for every screen of the game."""
 
-    def __init__(self, manager: "ViewController") -> None:
+    def __init__(self, manager: "ScreenManager") -> None:
         self._manager = manager
 
     def on_enter(self) -> None:
