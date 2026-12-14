@@ -165,7 +165,9 @@ class GameScreen(Screen):
             if ghost.isFrozen():
                 continue
             match ghost.getStatus():
-                case (Status.CHASE | Status.FRIGHTENED):
+                case Status.CHASE:
+                    ghost.chase(self._level, dt)
+                case Status.FRIGHTENED:
                     ghost.chase_target(target, self._level, dt)
                 case Status.EATEN:
                     ghost.return_home(self._level, dt)
