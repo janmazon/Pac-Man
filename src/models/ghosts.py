@@ -230,6 +230,24 @@ class Ghost(ABC):
 
         return (x, y)
 
+    def _pick_walkable(
+            self, level: "Level", candidates: list[tuple[int, int]],
+            fallback: tuple[int, int]) -> tuple[int, int]:
+        """Return the first walkable candidate, or `fallback` if none is.
+
+        `candidates` must be ordered from most to least preferred.
+        `fallback` must be walkable (the caller guarantees it).
+        """
+        maze = level.getMaze()
+
+        # TODO: recorrer los candidatos en orden
+        #       - si maze.is_walkable(candidato): devolverlo
+        for candidate in candidates:
+            if maze.is_walkable(candidate):
+                return candidate
+        # TODO: si ninguno vale, devolver fallback
+        return fallback
+
     # Test methods
 
     def print_info(self) -> None:
@@ -259,13 +277,20 @@ class Pinky(Ghost):
 
     _personality: Personality = Personality.PINKY
     _color: Color = Color.PINK
-    CHASE_DISTANCE = 3
+    _LOOKAHEAD = 3
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
     def chase_target_tile(self, level: "Level") -> tuple[int, int]:
-        return level.getPacman().getCoords()
+        pacman = level.getPacman()
+        px, py = pacman.getCoords()
+        dx, dy = pacman.getFacing().value
+
+        candidates = [(px + dx * k, py + dy * k)
+                      for k in range(self._LOOKAHEAD, 0, -1)]
+
+        return self._pick_walkable(level, candidates, (px, py))
 
 
 """     def chase_pacman(self) -> None:
