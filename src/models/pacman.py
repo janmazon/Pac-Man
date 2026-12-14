@@ -25,7 +25,7 @@ class PacMan():
 
     def __init__(
             self, p_coords: tuple[int, int],
-            p_lives: int):
+            p_lives: int) -> None:
         self._coords = p_coords
         self._lives = p_lives
         self._respawn_point = p_coords
@@ -44,6 +44,9 @@ class PacMan():
 
     def getLives(self) -> int:
         return self._lives
+
+    def setLives(self, lives: int) -> None:
+        self._lives = lives
 
     def getFacing(self) -> Directions:
         return self._facing

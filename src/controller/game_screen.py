@@ -1,13 +1,14 @@
+import pygame
+import math
+import sys
 from .screen import Screen
 from .screen_manager import ScreenManager
 from src.models import Level, Directions, Status, Ghost
 from src.view import GameView
-import pygame
 from .pause_screen import PauseScreen
 from mazegenerator import MazeGenerator
 from enum import Enum
 from .finish_game_screen import FinishGameScreen
-import math
 
 
 class Phase(Enum):
@@ -227,13 +228,17 @@ class GameScreen(Screen):
         saved_score = self._level.getScore()
         saved_lives = self._pacman.getLives()
 
-        maze_gen = MazeGenerator(size=(level_cfg.width, level_cfg.height))
-        maze_gen.generate()
+        try:
+            maze_gen = MazeGenerator(size=(level_cfg.width, level_cfg.height))
+            maze_gen.generate()
+        except Exception as e:
+            print(f"Error generating maze: {e}")
+            sys.exit(1)
 
         self._level = Level(maze_gen.maze, cfg=cfg)
-        self._level._score = saved_score
+        self._level.setScore(saved_score)
         self._pacman = self._level.getPacman()
-        self._pacman._lives = saved_lives
+        self._pacman.setLives(saved_lives)
         self._ghosts = self._level.getGhosts()
 
         self._view = GameView(self._level)

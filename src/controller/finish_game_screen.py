@@ -58,7 +58,7 @@ class FinishGameScreen(Screen):
             self._view.show_error()
             return
 
-        scores = self._manager._highscores
+        scores = self._manager.highscores
         scores.append(Highscore(name=name, score=self._score))
         scores.sort(key=lambda h: h.score, reverse=True)
 

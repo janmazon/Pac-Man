@@ -8,7 +8,7 @@ class HighscoresScreen(Screen):
 
     def __init__(self, manager: "ScreenManager") -> None:
         super().__init__(manager)
-        self._view = HighscoreView(manager._highscores)
+        self._view = HighscoreView(manager.highscores)
         self._selected: int = 0
 
     def on_enter(self) -> None:

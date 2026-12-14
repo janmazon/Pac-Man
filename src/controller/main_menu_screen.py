@@ -1,7 +1,8 @@
+import pygame
+import sys
 from .screen import Screen
 from .screen_manager import ScreenManager
 from src.view import MainMenuView
-import pygame
 from enum import Enum
 from mazegenerator import MazeGenerator
 from src.models import Level
@@ -69,18 +70,28 @@ class MainMenuScreen(Screen):
     def _activate(self, index: int) -> None:
         """Run the action of the chosen option."""
         option = self._OPTIONS[index]
+
         if option == MainOptions.START:
             cfg = self._manager.cfg
             level_cfg = cfg.levels[0]
-            maze_gen = MazeGenerator(
-                size=(level_cfg.width, level_cfg.height),
-                seed=cfg.seed)
+
+            try:
+                maze_gen = MazeGenerator(
+                    size=(level_cfg.width, level_cfg.height),
+                    seed=cfg.seed)
+            except Exception as e:
+                print(f"Error generating maze: {e}")
+                sys.exit(1)
+
             level = Level(maze_gen.maze, cfg=cfg)
             self._manager.switch(GameScreen(self._manager, level))
+
         elif option == MainOptions.HIGHSCORES:
             self._manager.push(HighscoresScreen(self._manager))
+
         elif option == MainOptions.INSTRUCTIONS:
             self._manager.push(InstructionsScreen(self._manager))
+
             print("Instructions Selected")
         elif option == MainOptions.EXIT:
             pygame.event.post(pygame.event.Event(pygame.QUIT))

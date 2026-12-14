@@ -18,7 +18,7 @@ class Cell:
     _is_42: bool
     _pellet: PelletType
 
-    def __init__(self, p_value: int):
+    def __init__(self, p_value: int) -> None:
 
         self._W = (p_value >> 3) & 1
         self._S = (p_value >> 2) & 1

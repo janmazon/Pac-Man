@@ -7,7 +7,7 @@
     "points_superpellet": 50,
     "points_ghost": 200,
     "frightened_duration": 10.0,
-    "level_max_time": 90,
+    "level_max_time": 300,
     "seed": 42,
     "levels": [
         {"width": 19, "height": 11},
