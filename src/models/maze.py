@@ -29,6 +29,29 @@ class Maze():
     def getMap(self) -> list[list[Cell]]:
         return self._map
 
+    def getCell(self, col: int, row: int) -> Cell:
+
+        return self._map[row][col]
+
+    def getHeight(self) -> int:
+
+        return self._height
+
+    def getWidth(self) -> int:
+
+        return self._width
+
+    def get_distance_map(
+            self, target: tuple[int, int]) -> list[list[int]]:
+        """Return the map to `target`; compute and store it if missing."""
+
+        if target in self._distance_maps:
+            return self._distance_maps[target]
+
+        distance_map = self.calculate_distance_map(target)
+        self._distance_maps[target] = distance_map
+        return distance_map
+
     def _place_special_pellets(self) -> None:
         if self._width == 0 or self._height == 0:
             return
@@ -58,29 +81,6 @@ class Maze():
             for j in range(len(mazegen[i])):
 
                 self._map[i].append(Cell(mazegen[i][j]))
-
-    def getCell(self, col: int, row: int) -> Cell:
-
-        return self._map[row][col]
-
-    def getHeight(self) -> int:
-
-        return self._height
-
-    def getWidth(self) -> int:
-
-        return self._width
-
-    def get_distance_map(
-            self, target: tuple[int, int]) -> list[list[int]]:
-        """Return the map to `target`; compute and store it if missing."""
-
-        if target in self._distance_maps:
-            return self._distance_maps[target]
-
-        distance_map = self.calculate_distance_map(target)
-        self._distance_maps[target] = distance_map
-        return distance_map
 
     def calculate_distance_map(
             self, target: tuple[int, int]) -> list[list[int]]:

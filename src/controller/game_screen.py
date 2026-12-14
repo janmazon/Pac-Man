@@ -163,7 +163,7 @@ class GameScreen(Screen):
     def _update_ghosts(self, dt: float) -> None:
         target = self._pacman.getCoords()
         for ghost in self._ghosts:
-            if ghost.isFrozen():
+            if ghost.is_frozen():
                 continue
             match ghost.getStatus():
                 case Status.CHASE:
@@ -176,10 +176,10 @@ class GameScreen(Screen):
     def _handle_ghost_collisions(self) -> bool:
         """Eat edible ghosts; return True if Pac-Man was hit."""
         for ghost in self._touching_ghosts():
-            if ghost.isEdible():
+            if ghost.is_edible():
                 self._level.eat_ghost(ghost)
             elif (ghost.getStatus() != Status.EATEN
-                  and not self._pacman.isInvincible()):
+                  and not self._pacman.is_invincible()):
                 self._on_ghost_hit()
                 return True
         return False
@@ -209,10 +209,10 @@ class GameScreen(Screen):
 
     def _touching_ghosts(self) -> list[Ghost]:
         """Ghosts whose sprite overlaps Pac-Man's right now."""
-        px, py = self._pacman.getVisualCoords()
+        px, py = self._pacman.get_visual_coords()
         touching: list[Ghost] = []
         for ghost in self._ghosts:
-            gx, gy = ghost.getVisualCoords()
+            gx, gy = ghost.get_visual_coords()
             if math.hypot(px - gx, py - gy) < self._HIT_DISTANCE:
                 touching.append(ghost)
         return touching

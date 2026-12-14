@@ -123,7 +123,7 @@ class PacMan():
         if self._is_moving:
             self._animation_timer += dt
 
-    def getVisualCoords(self) -> tuple[float, float]:
+    def get_visual_coords(self) -> tuple[float, float]:
 
         prev_x, prev_y = self._prev_coords
         current_x, current_y = self._coords
@@ -146,7 +146,7 @@ class PacMan():
     def change_invincibility(self) -> None:
         self._invincible = not self._invincible
 
-    def isInvincible(self) -> bool:
+    def is_invincible(self) -> bool:
         return self._invincible
 
     # Test methods

@@ -227,7 +227,7 @@ class GameView:
 
     def _draw_pacman(self, screen: pygame.Surface) -> None:
         pacman = self._level.getPacman()
-        x, y = pacman.getVisualCoords()
+        x, y = pacman.get_visual_coords()
         cx, cy = self.world_to_screen(x + 0.5, y + 0.5)
 
         idx = pacman.getPacManFrame()
@@ -267,7 +267,7 @@ class GameView:
         }
         for ghost in self._level.getGhosts():
 
-            x, y = ghost.getVisualCoords()
+            x, y = ghost.get_visual_coords()
             cx, cy = self.world_to_screen(x + 0.5, y + 0.5)
             status = ghost.getStatus()
 

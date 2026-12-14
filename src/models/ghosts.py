@@ -96,17 +96,17 @@ class Ghost(ABC):
     def setRespawn(self, coords: tuple[int, int]) -> None:
         self._respawn_point = coords
 
-    def isEdible(self) -> bool:
-        return self._status == Status.FRIGHTENED
-
     def setEaten(self, respawn_delay: float = 5.0) -> None:
         self.setStatus(Status.EATEN)
         self._respawn_timer = respawn_delay
 
+    def is_edible(self) -> bool:
+        return self._status == Status.FRIGHTENED
+
     def toggle_freeze(self) -> None:
         self._frozen = not self._frozen
 
-    def isFrozen(self) -> bool:
+    def is_frozen(self) -> bool:
         return self._frozen
 
     def _move(self, direction: Directions, dt: float) -> None:
@@ -221,7 +221,7 @@ class Ghost(ABC):
         direction = self._best_direction(level, self._chase_map, True)
         self._move(direction, dt)
 
-    def getVisualCoords(self) -> tuple[float, float]:
+    def get_visual_coords(self) -> tuple[float, float]:
 
         prev_x, prev_y = self._prev_coords
         current_x, current_y = self._coords
