@@ -259,6 +259,7 @@ class Pinky(Ghost):
 
     _personality: Personality = Personality.PINKY
     _color: Color = Color.PINK
+    CHASE_DISTANCE = 3
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
@@ -291,12 +292,21 @@ class Clyde(Ghost):
 
     _personality: Personality = Personality.CLYDE
     _color: Color = Color.ORANGE
+    _RETREAT_DISTANCE: int = 6
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         super().__init__(p_coords)
 
     def chase_target_tile(self, level: "Level") -> tuple[int, int]:
-        return level.getPacman().getCoords()
+        px, py = level.getPacman().getCoords()
+        gx, gy = self._coords
+
+        dx = px - gx
+        dy = py - gy
+
+        far: bool = dx**2 + dy**2 > self._RETREAT_DISTANCE**2
+
+        return (px, py) if far else self._respawn_point
 
 
 """     def chase_pacman(self) -> None:
