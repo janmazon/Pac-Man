@@ -3,7 +3,7 @@ from src.models import Highscore
 from src.utils import AssetManager, ImageAsset
 
 
-class HighscoreView:
+class HighscoresView:
 
     def __init__(self, highscores: list[Highscore]) -> None:
         self._highscores = highscores

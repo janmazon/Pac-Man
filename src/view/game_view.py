@@ -233,13 +233,13 @@ class GameView:
         idx = pacman.getPacManFrame()
         if len(self._pacman_frames) > idx:
             frame = self._pacman_frames[idx]
-            frame = self._rotatePacman(pacman, frame)
+            frame = self._rotate_pacman(pacman, frame)
             screen.blit(frame, frame.get_rect(center=(cx, cy)))
         else:
             pygame.draw.circle(
                 screen, "yellow", (cx, cy), self._scale * 0.35)
 
-    def _rotatePacman(
+    def _rotate_pacman(
             self, pacman: PacMan, frame: pygame.Surface) -> pygame.Surface:
 
         match pacman.getFacing():

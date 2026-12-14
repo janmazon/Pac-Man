@@ -8,7 +8,7 @@ from .instructions_screen import InstructionsScreen
 
 class PauseOptions(Enum):
     CONTINUE = "Continue"
-    CHEATS = "Instructions"
+    INSTRUCTIONS = "Instructions"
     MAIN_MENU = "Main Menu"
     EXIT = "Exit Game"
 
@@ -16,8 +16,8 @@ class PauseOptions(Enum):
 class PauseScreen(Screen):
 
     _OPTIONS: list[PauseOptions] = [
-        PauseOptions.CONTINUE, PauseOptions.CHEATS, PauseOptions.MAIN_MENU,
-        PauseOptions.EXIT]
+        PauseOptions.CONTINUE, PauseOptions.INSTRUCTIONS,
+        PauseOptions.MAIN_MENU, PauseOptions.EXIT]
 
     def __init__(self, manager: "ScreenManager") -> None:
         super().__init__(manager)
@@ -70,7 +70,7 @@ class PauseScreen(Screen):
         option = self._OPTIONS[index]
         if option == PauseOptions.CONTINUE:
             self._manager.pop()
-        elif option == PauseOptions.CHEATS:
+        elif option == PauseOptions.INSTRUCTIONS:
             self._manager.push(InstructionsScreen(self._manager))
             print("Get Cheated")
         elif option == PauseOptions.MAIN_MENU:

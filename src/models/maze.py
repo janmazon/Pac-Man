@@ -49,15 +49,15 @@ class Maze():
             if not cell.is_42():
                 cell.setPellet(PelletType.SUPER)
 
-    def _create_cells(self, mazgen: list[list[int]]) -> None:
+    def _create_cells(self, mazegen: list[list[int]]) -> None:
 
         self._map = []
-        for i in range(len(mazgen)):
+        for i in range(len(mazegen)):
             self._map.append([])
 
-            for j in range(len(mazgen[i])):
+            for j in range(len(mazegen[i])):
 
-                self._map[i].append(Cell(mazgen[i][j]))
+                self._map[i].append(Cell(mazegen[i][j]))
 
     def getCell(self, col: int, row: int) -> Cell:
 

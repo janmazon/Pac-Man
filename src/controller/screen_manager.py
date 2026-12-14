@@ -1,6 +1,6 @@
 from .screen import Screen
 import pygame
-from src.models import Highscore,  GameConfig
+from src.models import Highscore, GameConfig
 
 
 class ScreenManager:
