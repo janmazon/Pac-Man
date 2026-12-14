@@ -115,7 +115,7 @@ class GameScreen(Screen):
             case Cheats.GHOST_FREEZE:
                 self._freeze_ghosts()
             case Cheats.INCREASE_SPEED:
-                self._pacman.increase_speed()
+                self._pacman.speed_cheat()
             case Cheats.INVINCIBILITY:
                 self._pacman.change_invincibility()
             case Cheats.GAME_OVER:

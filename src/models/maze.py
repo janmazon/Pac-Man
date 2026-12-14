@@ -161,6 +161,9 @@ class Maze():
     def _is_42(self, x: int, y: int) -> bool:
         return self.getCell(x, y).is_42()
 
+    def is_walkable(self, coords: tuple[int, int]) -> bool:
+        return self.is_inside(*coords) and not self._is_42(*coords)
+
     # Test methods
 
     def print_info(self) -> None:
