@@ -26,6 +26,9 @@ class Maze():
 
         self._place_special_pellets()
 
+    def getMap(self) -> list[list[Cell]]:
+        return self._map
+
     def _place_special_pellets(self) -> None:
         if self._width == 0 or self._height == 0:
             return
@@ -43,7 +46,7 @@ class Maze():
         ]
         for x, y in corners:
             cell = self.getCell(x, y)
-            if not cell._is_42:
+            if not cell.is_42():
                 cell.setPellet(PelletType.SUPER)
 
     def _create_cells(self, mazgen: list[list[int]]) -> None:

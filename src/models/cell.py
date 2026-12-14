@@ -1,5 +1,5 @@
 from enum import Enum
-from .pacman import Directions
+from .directions import Directions
 
 
 class PelletType(Enum):

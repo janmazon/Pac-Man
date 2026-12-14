@@ -210,7 +210,7 @@ class GameView:
     # ---------- layout ----------
 
     def _update_layout(self, win_w: int, win_h: int) -> None:
-        maze_map = self._level.getMaze()._map
+        maze_map = self._level.getMaze().getMap()
         rows = len(maze_map)
         cols = len(maze_map[0])
 
@@ -308,10 +308,10 @@ class GameView:
         if self._walls_surface is not None:
             screen.blit(self._walls_surface, (0, 0))
 
-        maze_map = self._level.getMaze()._map
+        maze_map = self._level.getMaze().getMap()
         for y in range(len(maze_map)):
             for x in range(len(maze_map[y])):
-                if not maze_map[y][x]._is_42:
+                if not maze_map[y][x].is_42():
                     self._draw_pellets(y, x, screen)
                 else:
                     self._draw_42(y, x, screen)
@@ -340,7 +340,7 @@ class GameView:
 
     def _build_walls_surface(self, width: int, height: int) -> None:
         """Pre-render all maze walls with a soft lava glow."""
-        maze_map = self._level.getMaze()._map
+        maze_map = self._level.getMaze().getMap()
         result = pygame.Surface((width, height), pygame.SRCALPHA)
         maze_surface = pygame.Surface((width, height), pygame.SRCALPHA)
         glow_surface = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -348,17 +348,17 @@ class GameView:
         for y in range(len(maze_map)):
             for x in range(len(maze_map[y])):
                 cell = maze_map[y][x]
-                if cell._is_42:
+                if cell.is_42():
                     continue
 
                 walls = []
-                if cell._E == 1:
+                if cell.has_wall(Directions.EAST):
                     walls.append(((x + 1, y), (x + 1, y + 1)))
-                if cell._W == 1:
+                if cell.has_wall(Directions.WEST):
                     walls.append(((x, y), (x, y + 1)))
-                if cell._N == 1:
+                if cell.has_wall(Directions.NORTH):
                     walls.append(((x, y), (x + 1, y)))
-                if cell._S == 1:
+                if cell.has_wall(Directions.SOUTH):
                     walls.append(((x, y + 1), (x + 1, y + 1)))
 
                 for source, target in walls:

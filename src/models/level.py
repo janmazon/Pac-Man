@@ -92,12 +92,15 @@ class Level():
         if pellet == PelletType.NORMAL:
             cell.setPellet(PelletType.NONE)
             self._score += self._points_pellet
+
         elif pellet == PelletType.SUPER:
             cell.setPellet(PelletType.NONE)
             self._score += self._points_super
             self._frightened_timer = self._frightened_duration
+
             for ghost in self._ghosts:
-                ghost.setStatus(Status.FRIGHTENED)
+                if ghost.getStatus() != Status.EATEN:
+                    ghost.setStatus(Status.FRIGHTENED)
 
     def has_ghost(self, coords: tuple[int, int]) -> bool:
 

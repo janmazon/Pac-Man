@@ -2,8 +2,8 @@ import pygame
 
 from .screen_manager import ScreenManager
 from .main_menu_screen import MainMenuScreen
-from src.models import Highscore
-from src.utils import AssetManager, GameConfig
+from src.models import Highscore, GameConfig
+from src.utils import AssetManager
 
 
 class App:
