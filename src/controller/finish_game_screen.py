@@ -42,7 +42,7 @@ class FinishGameScreen(Screen):
 
     def _write_character(self, text: str) -> None:
 
-        if len(self._name + text) <= 10:
+        if len(self._name + text) <= self._MAX_NAME_LENGTH:
             if text.isalnum() or (text == " " and len(self._name) > 0):
                 self._name += text
 

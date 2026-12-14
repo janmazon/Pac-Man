@@ -25,6 +25,6 @@ lint-strict:
 	uv run flake8 pac-man.py src
 	uv run mypy pac-man.py src --strict
 
-.PHONY: install run debug clean fclean lint lint-strict
+.PHONY: install run debug clean lint lint-strict
 
 .SILENT:
