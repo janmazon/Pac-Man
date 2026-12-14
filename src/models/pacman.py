@@ -9,7 +9,7 @@ class PacMan():
 
     _PACMAN_SEQUENCE: tuple[int, ...] = (3, 2, 1, 0, 1, 2)
     _FRAME_DURATION: float = 0.04
-    _NORMAL_SPEED: float = 4.0
+    _NORMAL_SPEED: float = 3.5
     _CHEAT_SPEED: float = _NORMAL_SPEED + 3.0
 
     _coords: tuple[int, int]

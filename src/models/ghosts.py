@@ -34,7 +34,7 @@ class Color(Enum):
 
 class Ghost(ABC):
 
-    _NORMAL_SPEED: float = 1.5
+    _NORMAL_SPEED: float = 2.0
     _EATEN_SPEED_FACTOR: float = 5.0
 
     _coords: tuple[int, int]
@@ -177,10 +177,6 @@ class Ghost(ABC):
             if distance != maze.UNREACHABLE:
                 distances.append((direction, distance))
 
-        # TODO 3: si no hay candidatos, devolver None
-        if not distances:
-            print(
-                f"SIN CANDIDATOS en {self._coords}, objetivo {self._previous_target}")
         best_direction, _ = min(distances, key=lambda pair: pair[1])
 
         return best_direction
@@ -258,7 +254,6 @@ class Ghost(ABC):
         print(f"Hello I'm Ghost {self._personality.value}")
         print(f"My status is: {self._status.value}")
         print("And my chase is:", end="")
-        self.chase_pacman()
 
 
 class Blinky(Ghost):
@@ -336,7 +331,3 @@ class Clyde(Ghost):
         far: bool = dx**2 + dy**2 > self._RETREAT_DISTANCE**2
 
         return (px, py) if far else self._respawn_point
-
-
-"""     def chase_pacman(self) -> None:
-        print("Indiferent chase") """
