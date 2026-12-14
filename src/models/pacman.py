@@ -9,6 +9,8 @@ class PacMan():
 
     _PACMAN_SEQUENCE: tuple[int, ...] = (3, 2, 1, 0, 1, 2)
     _FRAME_DURATION: float = 0.04
+    _NORMAL_SPEED: float = 4.0
+    _CHEAT_SPEED: float = _NORMAL_SPEED + 3.0
 
     _coords: tuple[int, int]
     _lives: int
@@ -31,7 +33,7 @@ class PacMan():
         self._respawn_point = p_coords
         self._cheats = False
         self._invincible = False
-        self._speed = 4.0
+        self._speed = self._NORMAL_SPEED
         self._facing = Directions.EAST
         self._prev_coords = p_coords
         self._move_progress = 1.0
@@ -133,8 +135,13 @@ class PacMan():
     def increase_lives(self) -> None:
         self._lives += 1
 
-    def increase_speed(self) -> None:
-        self._speed += 1.0
+    def speed_cheat(self) -> None:
+        if self._cheats:
+            self._cheats = False
+            self._speed = self._NORMAL_SPEED
+        else:
+            self._cheats = True
+            self._speed = self._CHEAT_SPEED
 
     def change_invincibility(self) -> None:
         self._invincible = not self._invincible
