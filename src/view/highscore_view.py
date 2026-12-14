@@ -69,9 +69,9 @@ class HighscoreView:
         for i in range(10):
             if i < len(self._highscores):
                 entry = self._highscores[i]
-                text = f"{i + 1}. {entry.name} - {entry.score}"
+                text = f"{i + 1:02d}. {entry.name} - {entry.score}"
             else:
-                text = f"{i + 1}."
+                text = f"{i + 1:02d}. [Default Defaultez]"
 
             if i < 5:
                 x = int(w * 0.20)
