@@ -1,3 +1,5 @@
+# Borrar el metodo print info
+
 from typing import TYPE_CHECKING
 
 from .directions import Directions
@@ -212,3 +214,11 @@ class PacMan:
         """Return True if Pac-Man is currently invincible."""
 
         return self._invincible
+
+    def print_info(self) -> None:
+        """Print Pac-Man's current coordinates, lives, and direction."""
+
+        print("Hello I'm PacMan")
+        print(f"My coords are: {self._coords}")
+        print(f"My lives are: {self._lives}")
+        print(f"I'm facing: {self._facing.name}")
