@@ -1,13 +1,16 @@
+# Borrar el método print info
+
+from src.factories import GhostFactory
 from .maze import Maze
 from .pacman import PacMan
 from .ghosts import Ghost, Status
 from .directions import Directions
-from src.factories import GhostFactory
 from .cell import PelletType
 from .config import GameConfig
 
 
-class Level():
+class Level:
+    """Manage the maze, Pac-Man, ghosts, score, and frightened timer."""
 
     _BLINK_INTERVAL: float = 0.2
     _maze: Maze
@@ -18,6 +21,13 @@ class Level():
 
     def __init__(self, mazegen: list[list[int]],
                  cfg: GameConfig = GameConfig()) -> None:
+        """Initialize the level with a maze and game settings.
+
+        Args:
+            mazegen: 2D list of integers encoding the maze walls.
+            cfg: Game configuration with lives, points, and timers.
+        """
+
         self._maze = Maze(mazegen)
         self._initialize_pacman(cfg.lives)
         self._initialize_ghosts()
@@ -31,42 +41,88 @@ class Level():
         self._precompute_home_maps()
 
     def getMaze(self) -> Maze:
+        """Return the Maze object for this level."""
+
         return self._maze
 
     def setMaze(self, p_maze: Maze) -> None:
+        """Replace the current Maze object.
+
+        Args:
+            p_maze: New Maze object for the level.
+        """
+
         self._maze = p_maze
 
     def getGhosts(self) -> list[Ghost]:
+        """Return the list of all ghosts in this level."""
+
         return self._ghosts
 
     def setGhosts(self, p_ghosts: list[Ghost]) -> None:
+        """Replace the list of ghosts in this level.
+
+        Args:
+            p_ghosts: New list of Ghost objects.
+        """
+
         self._ghosts = p_ghosts
 
     def getPacman(self) -> PacMan:
+        """Return the PacMan object for this level."""
+
         return self._pacman
 
     def setPacman(self, p_pacman: PacMan) -> None:
+        """Replace the PacMan object in this level.
+
+        Args:
+            p_pacman: New PacMan object.
+        """
+
         self._pacman = p_pacman
 
     def getScore(self) -> int:
+        """Return the current player score."""
+
         return self._score
 
     def setScore(self, score: int) -> None:
+        """Set the current player score.
+
+        Args:
+            score: New score value.
+        """
+
         self._score = score
 
     def getFrightenedTimer(self) -> float:
+        """Return the remaining frightened mode time in seconds."""
+
         return self._frightened_timer
 
     def setFrightenedTimer(self, timer: float) -> None:
+        """Set the remaining frightened mode time.
+
+        Args:
+            timer: New timer value in seconds.
+        """
+
         self._frightened_timer = timer
 
     def _initialize_pacman(self, lives: int = 3) -> None:
+        """Create Pac-Man at the center cell of the maze.
+
+        Args:
+            lives: Initial number of lives for Pac-Man.
+        """
 
         center_x = self._maze.getWidth() // 2
         center_y = self._maze.getHeight() // 2
         self._pacman = PacMan((center_x, center_y), lives)
 
     def _initialize_ghosts(self) -> None:
+        """Create the four ghosts in the corners and face them inward."""
 
         col = self._maze.getWidth() - 1
         row = self._maze.getHeight() - 1
@@ -84,6 +140,11 @@ class Level():
             ghost.setDirection(direction)
 
     def consume_pellet(self, coords: tuple[int, int]) -> None:
+        """Eat a pellet at the given cell, add points, and update ghosts.
+
+        Args:
+            coords: Grid coordinates (x, y) of the cell to check.
+        """
 
         x, y = coords
         cell = self._maze.getCell(x, y)
@@ -103,6 +164,14 @@ class Level():
                     ghost.setStatus(Status.FRIGHTENED)
 
     def has_ghost(self, coords: tuple[int, int]) -> bool:
+        """Check whether any ghost is currently on the given cell.
+
+        Args:
+            coords: Grid coordinates (x, y) to check.
+
+        Returns:
+            True if a ghost is on that cell, False otherwise.
+        """
 
         collision: bool = False
         for ghost in self._ghosts:
@@ -113,6 +182,7 @@ class Level():
         return collision
 
     def has_remaining_pellets(self) -> bool:
+        """Return True if at least one pellet is still left in the maze."""
 
         for y in range(self._maze.getHeight()):
             for x in range(self._maze.getWidth()):
@@ -121,6 +191,12 @@ class Level():
         return False
 
     def update(self, dt: float) -> None:
+        """Update the frightened timer and reset ghosts when it expires.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         if self._frightened_timer > 0.0:
             self._frightened_timer = max(0.0, self._frightened_timer - dt)
             if self._frightened_timer <= 0.0:
@@ -128,10 +204,9 @@ class Level():
                     if ghost.getStatus() == Status.FRIGHTENED:
                         ghost.setStatus(Status.CHASE)
 
-        """ for ghost in self._ghosts:
-            ghost.update(dt) """
-
     def flash_white(self) -> bool:
+        """Return True when frightened ghosts should blink white."""
+
         blink_window = self._frightened_duration / 3.0
         if (self._frightened_timer <= 0.0 or
                 self._frightened_timer >= blink_window):
@@ -140,21 +215,37 @@ class Level():
         return int(elapsed_blink / self._BLINK_INTERVAL) % 2 == 0
 
     def get_ghost_at(self, coords: tuple[int, int]) -> list[Ghost]:
+        """Return all ghosts located at the given grid coordinates.
+
+        Args:
+            coords: Grid coordinates (x, y) to check.
+
+        Returns:
+            List of Ghost objects on that cell.
+        """
+
         return [g for g in self._ghosts if g.getCoords() == coords]
 
     def eat_ghost(self, ghost: Ghost) -> None:
+        """Mark a ghost as eaten and add ghost points to the score.
+
+        Args:
+            ghost: The Ghost object that was eaten by Pac-Man.
+        """
+
         ghost.setEaten()
         self._score += self._points_ghost
 
     def activate_cheats(self) -> None:
+        """Mark cheats as active for this level."""
+
         self._cheats = True
 
     def _precompute_home_maps(self) -> None:
+        """Calculate and cache distance maps to each ghost's respawn."""
 
         for ghost in self._ghosts:
             self._maze.get_distance_map(ghost.getRespawn())
-
-    # Test methods
 
     def print_info(self) -> None:
 

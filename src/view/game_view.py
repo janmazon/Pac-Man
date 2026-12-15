@@ -1,4 +1,5 @@
 import pygame
+
 from src.models.level import Level
 from src.models import Directions, Status, PacMan
 from src.models.cell import PelletType
@@ -6,7 +7,7 @@ from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class GameView:
-    """Renders a level (maze, pellets, pacman, ghosts) on a surface."""
+    """Render the maze, pellets, Pac-Man, ghosts, HUD, and banners."""
 
     _MARGIN_X_RATIO: float = 0.12
     _MARGIN_Y_RATIO: float = 0.18
@@ -21,6 +22,12 @@ class GameView:
     _GHOST_EATEN_EYES: int = 2
 
     def __init__(self, p_level: Level) -> None:
+        """Initialize the game view for a given level.
+
+        Args:
+            p_level: Current game level to render.
+        """
+
         self._level = p_level
         self._scale: int = 40
         self._offset_x: int = 0
@@ -56,27 +63,37 @@ class GameView:
         self._level_complete_src: pygame.Surface | None = None
         self._level_complete_img: pygame.Surface | None = None
 
-    # ---------- helpers de escala ----------
-
     @property
     def _wall_width(self) -> int:
+        """Return the wall thickness in pixels based on the scale."""
+
         return max(1, self._scale // 10)
 
     @property
     def _pellet_radius(self) -> int:
+        """Return the fallback pellet radius in pixels."""
+
         return max(1, self._scale // 12)
 
     def world_to_screen(self, x: float, y: float) -> tuple[float, float]:
-        """Convert maze coordinates into screen coordinates."""
+        """Convert maze grid coordinates to screen pixel coordinates.
+
+        Args:
+            x: Horizontal coordinate in the maze grid.
+            y: Vertical coordinate in the maze grid.
+
+        Returns:
+            A tuple (screen_x, screen_y) in pixels.
+        """
+
         return (
             x * self._scale + self._offset_x,
             y * self._scale + self._offset_y,
         )
 
-    # ---------- API pública (la usa GameScreen) ----------
-
     def load_assets(self) -> None:
-        """Load sprites and background from disk (once)."""
+        """Load all game sprites, backgrounds, and banners once."""
+
         if self._assets_loaded:
             return
 
@@ -106,7 +123,12 @@ class GameView:
         self._assets_loaded = True
 
     def resize(self, win_w: int, win_h: int) -> None:
-        """Recompute layout and rescale every cached image."""
+        """Recalculate layout and resize all cached images and walls.
+
+        Args:
+            win_w: New window width in pixels.
+            win_h: New window height in pixels.
+        """
 
         self._update_layout(win_w, win_h)
         self._rescale_assets(win_w, win_h)
@@ -115,6 +137,16 @@ class GameView:
     def draw(self, screen: pygame.Surface, elapsed_seconds: float = 0.0,
              level_num: int = 1, show_ready: bool = True,
              show_level_complete: bool = False) -> None:
+        """Draw the full game scene, HUD, and optional status banner.
+
+        Args:
+            screen: Pygame surface where the game is drawn.
+            elapsed_seconds: Remaining time in seconds for the level.
+            level_num: Current level number.
+            show_ready: Whether to show the "Ready" banner.
+            show_level_complete: Whether to show the level complete
+                banner.
+        """
 
         if self._bg_scaled is not None:
             screen.blit(self._bg_scaled, (0, 0))
@@ -139,9 +171,13 @@ class GameView:
             center = (screen.get_width() // 2, screen.get_height() // 2)
             screen.blit(banner, banner.get_rect(center=center))
 
-    # ---------- assets ----------
-
     def _rescale_assets(self, win_w: int, win_h: int) -> None:
+        """Resize all sprites, images, overlays, and fonts to the window.
+
+        Args:
+            win_w: Current window width in pixels.
+            win_h: Current window height in pixels.
+        """
 
         entity_px = max(1, int(self._scale * 0.7))
         size = (entity_px, entity_px)
@@ -207,9 +243,14 @@ class GameView:
         self._hud_font = pygame.font.Font(None, font_size)
         self._hud_font.set_bold(True)
 
-    # ---------- layout ----------
-
     def _update_layout(self, win_w: int, win_h: int) -> None:
+        """Calculate tile scale, maze offsets, and HUD vertical position.
+
+        Args:
+            win_w: Current window width in pixels.
+            win_h: Current window height in pixels.
+        """
+
         maze_map = self._level.getMaze().getMap()
         rows = len(maze_map)
         cols = len(maze_map[0])
@@ -223,9 +264,13 @@ class GameView:
 
         self._hud_y = max(12, int(win_h * 0.070))
 
-    # ---------- entidades ----------
-
     def _draw_pacman(self, screen: pygame.Surface) -> None:
+        """Draw Pac-Man at its current position and facing direction.
+
+        Args:
+            screen: Pygame surface where Pac-Man is drawn.
+        """
+
         pacman = self._level.getPacman()
         x, y = pacman.get_visual_coords()
         cx, cy = self.world_to_screen(x + 0.5, y + 0.5)
@@ -241,6 +286,15 @@ class GameView:
 
     def _rotate_pacman(
             self, pacman: PacMan, frame: pygame.Surface) -> pygame.Surface:
+        """Rotate or flip the Pac-Man sprite to match its direction.
+
+        Args:
+            pacman: The Pac-Man model object.
+            frame: Current animation sprite frame.
+
+        Returns:
+            The rotated or flipped sprite surface.
+        """
 
         match pacman.getFacing():
 
@@ -259,6 +313,12 @@ class GameView:
         return frame
 
     def _draw_ghosts(self, screen: pygame.Surface) -> None:
+        """Draw all ghosts based on their position, state, and direction.
+
+        Args:
+            screen: Pygame surface where the ghosts are drawn.
+        """
+
         dir_index = {
             Directions.NORTH: 0,
             Directions.SOUTH: 1,
@@ -302,9 +362,13 @@ class GameView:
                     screen, color.value, (cx, cy), self._scale * 0.35
                 )
 
-    # ---------- laberinto ----------
-
     def _draw_map(self, screen: pygame.Surface) -> None:
+        """Draw the maze walls, pellets, and 42 logo cells.
+
+        Args:
+            screen: Pygame surface where the maze is drawn.
+        """
+
         if self._walls_surface is not None:
             screen.blit(self._walls_surface, (0, 0))
 
@@ -319,7 +383,13 @@ class GameView:
     def _draw_wall(self, surface: pygame.Surface,
                    source: tuple[int, int],
                    target: tuple[int, int]) -> None:
-        """Draw one wall segment."""
+        """Draw a single wall line with rounded ends.
+
+        Args:
+            surface: Surface where the wall segment is drawn.
+            source: Start grid coordinates (x, y) of the wall.
+            target: End grid coordinates (x, y) of the wall.
+        """
 
         start = self.world_to_screen(*source)
         end = self.world_to_screen(*target)
@@ -332,14 +402,19 @@ class GameView:
             self._wall_width
         )
 
-        # Redondeamos los extremos para conectar los segmentos
         radius = max(1, self._wall_width // 2)
 
         pygame.draw.circle(surface, (255, 170, 30), start, radius)
         pygame.draw.circle(surface, (255, 170, 30), end, radius)
 
     def _build_walls_surface(self, width: int, height: int) -> None:
-        """Pre-render all maze walls with a soft lava glow."""
+        """Pre-render all maze walls with a glowing effect onto a surface.
+
+        Args:
+            width: Surface width in pixels.
+            height: Surface height in pixels.
+        """
+
         maze_map = self._level.getMaze().getMap()
         result = pygame.Surface((width, height), pygame.SRCALPHA)
         maze_surface = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -391,6 +466,14 @@ class GameView:
         self._walls_surface = result
 
     def _draw_pellets(self, y: int, x: int, screen: pygame.Surface) -> None:
+        """Draw a normal or super pellet in a cell if one is present.
+
+        Args:
+            y: Row index of the cell in the maze.
+            x: Column index of the cell in the maze.
+            screen: Pygame surface where the pellet is drawn.
+        """
+
         pellet = self._level.getMaze().getCell(x, y).getPellet()
         if pellet == PelletType.NONE:
             return
@@ -419,11 +502,27 @@ class GameView:
             pygame.draw.circle(screen, "white", (pellet_x, pellet_y), radius)
 
     def _draw_42(self, y: int, x: int, screen: pygame.Surface) -> None:
+        """Draw a filled cell belonging to the central 42 pattern.
+
+        Args:
+            y: Row index of the cell in the maze.
+            x: Column index of the cell in the maze.
+            screen: Pygame surface where the cell is drawn.
+        """
+
         sx, sy = self.world_to_screen(x, y)
         pygame.draw.rect(screen, "orange", (sx, sy, self._scale, self._scale))
 
     def _draw_hud(self, screen: pygame.Surface,
                   elapsed_seconds: float, level_num: int) -> None:
+        """Draw the top HUD with lives, time, level number, and score.
+
+        Args:
+            screen: Pygame surface where the HUD is drawn.
+            elapsed_seconds: Remaining time in seconds for the level.
+            level_num: Current level number.
+        """
+
         if self._hud_font is None or len(self._hud_icons) < 4:
             return
 

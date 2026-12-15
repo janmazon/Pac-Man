@@ -2,14 +2,26 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+
 from pydantic import ValidationError
+
 from src.models import Highscore, GameConfig, LevelConfig
 
 
 class Parser:
+    """Handle loading and saving JSON config and highscore files."""
 
     @staticmethod
     def load_highscores(path: str = "data/highscores.json") -> list[Highscore]:
+        """Load and validate the top 10 highscores from a JSON file.
+
+        Args:
+            path: Path to the highscores JSON file.
+
+        Returns:
+            List of up to 10 validated highscores sorted from highest
+            to lowest.
+        """
 
         data: list[dict[str, Any]] = []
 
@@ -40,6 +52,12 @@ class Parser:
     @staticmethod
     def save_highscores(highscores: list[Highscore],
                         path: str = "data/highscores.json") -> None:
+        """Save the top 10 highscores to a JSON file.
+
+        Args:
+            highscores: List of highscore objects to save.
+            path: Path where the JSON file will be written.
+        """
 
         top_scores = sorted(
             highscores, key=lambda h: h.score, reverse=True)[:10]
@@ -57,6 +75,15 @@ class Parser:
 
     @staticmethod
     def _strip_comments(raw_text: str) -> str:
+        """Remove #, //, and /* */ comments from raw JSON text.
+
+        Args:
+            raw_text: Raw text read from a configuration file.
+
+        Returns:
+            Clean JSON text with all comments removed.
+        """
+
         result: list[str] = []
         in_string: bool = False
         escaped: bool = False
@@ -101,6 +128,15 @@ class Parser:
 
     @classmethod
     def load_config(cls, path: str) -> GameConfig:
+        """Load and validate game settings from a JSON file.
+
+        Args:
+            path: Path to the configuration JSON file.
+
+        Returns:
+            A GameConfig object with validated or default values.
+        """
+
         file_path = Path(path)
         if file_path.suffix.lower() != ".json":
             print(f"Error: The file {file_path} must be a .json")
@@ -148,6 +184,19 @@ class Parser:
     @staticmethod
     def _parse_int(data: dict[str, Any], key: str, default: int,
                    min_val: int, max_val: int) -> int:
+        """Read an integer value from config data and clamp its range.
+
+        Args:
+            data: Dictionary parsed from the config file.
+            key: Name of the key to look up.
+            default: Value to use if the key is missing or invalid.
+            min_val: Minimum allowed integer value.
+            max_val: Maximum allowed integer value.
+
+        Returns:
+            The validated integer within [min_val, max_val].
+        """
+
         if key not in data:
             print(f"Warning: {key} is not defined. Default will be used")
             return default
@@ -173,6 +222,19 @@ class Parser:
     @staticmethod
     def _parse_float(data: dict[str, Any], key: str, default: float,
                      min_val: float, max_val: float) -> float:
+        """Read a float value from config data and clamp its range.
+
+        Args:
+            data: Dictionary parsed from the config file.
+            key: Name of the key to look up.
+            default: Value to use if the key is missing or invalid.
+            min_val: Minimum allowed float value.
+            max_val: Maximum allowed float value.
+
+        Returns:
+            The validated float within [min_val, max_val].
+        """
+
         if key not in data:
             print(f"Warning: {key} is not defined. Default will be used")
             return default
@@ -199,6 +261,17 @@ class Parser:
 
     @staticmethod
     def _parse_str(data: dict[str, Any], key: str, default: str) -> str:
+        """Read and validate a non-empty string value from config data.
+
+        Args:
+            data: Dictionary parsed from the config file.
+            key: Name of the key to look up.
+            default: Value to use if the key is missing or invalid.
+
+        Returns:
+            The cleaned string value, or default if invalid.
+        """
+
         if key not in data:
             print(f"Warning: {key} is not defined. Default will be used")
             return default
@@ -218,6 +291,18 @@ class Parser:
 
     @classmethod
     def _parse_levels(cls, data: dict[str, Any]) -> tuple[LevelConfig, ...]:
+        """Parse and validate the list of levels from config data.
+
+        Ensures odd dimensions for each level and pads the list to at
+        least 10 levels if needed.
+
+        Args:
+            data: Dictionary parsed from the config file.
+
+        Returns:
+            Tuple of validated LevelConfig objects.
+        """
+
         raw_levels = data.get("levels")
 
         if not isinstance(raw_levels, list) or not raw_levels:

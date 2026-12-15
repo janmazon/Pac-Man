@@ -1,10 +1,17 @@
 import pygame
+
 from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class PauseView:
+    """Render the pause menu overlay on top of the game screen."""
 
     def __init__(self, options: list[str]) -> None:
+        """Initialize the pause menu view with its menu options.
+
+        Args:
+            options: List of text labels to show in the pause menu.
+        """
 
         self._options = options
         self._size: tuple[int, int] = (0, 0)
@@ -32,7 +39,12 @@ class PauseView:
         self._assets_loaded = True
 
     def resize(self, width: int, height: int) -> None:
-        """Rescale cached images (and later fonts/layout) to the window."""
+        """Resize fonts, overlay, and images to fit the window.
+
+        Args:
+            width: New window width in pixels.
+            height: New window height in pixels.
+        """
 
         self._size = (width, height)
         self._overlay = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -50,6 +62,12 @@ class PauseView:
                 self._paused_src, (target_w, target_h))
 
     def draw(self, screen: pygame.Surface, selected: int) -> None:
+        """Draw the pause menu on the screen if assets are ready.
+
+        Args:
+            screen: Pygame surface where the menu is drawn.
+            selected: Index of the currently selected option.
+        """
 
         if (self._overlay is None or self._title_font is None
                 or self._option_font is None):
@@ -58,6 +76,12 @@ class PauseView:
         self._draw_menu(screen, selected)
 
     def _draw_menu(self, screen: pygame.Surface, selected: int) -> None:
+        """Draw the dark overlay, pause title, options, and cursor.
+
+        Args:
+            screen: Pygame surface where the menu is drawn.
+            selected: Index of the currently selected option.
+        """
 
         if (self._overlay is None or self._title_font is None
                 or self._option_font is None):
@@ -96,7 +120,8 @@ class PauseView:
                         (rect.left - gap - radius, rect.centery), radius)
 
     def _rescale_assets(self) -> None:
+        """Resize the Pac-Man selector sprites to the current scale."""
+
         size = (self._scale, self._scale)
         self._pacman_frames = [
-            pygame.transform.smoothscale(f, size) for f in self._pacman_src
-        ]
+            pygame.transform.smoothscale(f, size) for f in self._pacman_src]

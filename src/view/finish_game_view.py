@@ -1,14 +1,23 @@
 import pygame
+
 from src.utils import AssetManager, ImageAsset
 
 
 class FinishGameView:
+    """Render the victory or game over screen and name input box."""
 
     _BLINK_INTERVAL: float = 0.475
     _ERROR_DURATION: float = 1.0
 
-    def __init__(self, score: int, prompt: str,
-                 victory: bool = False) -> None:
+    def __init__(self, score: int, prompt: str, victory: bool = False) -> None:
+        """Initialize the finish game view with score and result.
+
+        Args:
+            score: Final score achieved by the player.
+            prompt: Instruction text shown at the bottom of the screen.
+            victory: True if the player won, False if the player lost.
+        """
+
         self._score = score
         self._prompt = prompt
         self._victory = victory
@@ -26,9 +35,13 @@ class FinishGameView:
 
     @property
     def _has_error(self) -> bool:
+        """Return True if an input error message should be shown."""
+
         return self._error_timer > 0.0
 
     def load_assets(self) -> None:
+        """Load the background and victory or defeat banner once."""
+
         if self._assets_loaded:
             return
 
@@ -40,6 +53,13 @@ class FinishGameView:
         self._assets_loaded = True
 
     def resize(self, width: int, height: int) -> None:
+        """Resize fonts, background, and title banner to the window.
+
+        Args:
+            width: New window width in pixels.
+            height: New window height in pixels.
+        """
+
         self._size = (width, height)
         self._title_font = pygame.font.Font(None, height // 6)
         self._text_font = pygame.font.Font(None, height // 14)
@@ -57,11 +77,24 @@ class FinishGameView:
                 self._title_src, (target_w, target_h))
 
     def update(self, dt: float) -> None:
+        """Update the prompt blink timer and error display timer.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         self._blink_timer = (
             self._blink_timer + dt) % (2 * self._BLINK_INTERVAL)
         self._error_timer = max(0.0, self._error_timer - dt)
 
     def draw(self, screen: pygame.Surface, name: str) -> None:
+        """Draw the end screen, final score, name box, and prompt.
+
+        Args:
+            screen: Pygame surface where the screen is drawn.
+            name: Current text typed by the player.
+        """
+
         if self._title_font is None or self._text_font is None:
             return
 
@@ -90,6 +123,13 @@ class FinishGameView:
         self._draw_prompt(screen, bool(name))
 
     def _draw_name_box(self, screen: pygame.Surface, name: str) -> None:
+        """Draw the player name input box and optional error text.
+
+        Args:
+            screen: Pygame surface where the box is drawn.
+            name: Current text typed by the player.
+        """
+
         if self._text_font is None:
             return
         w, h = self._size
@@ -110,6 +150,13 @@ class FinishGameView:
                 msg, msg.get_rect(midtop=(box.centerx, box.bottom + h // 60)))
 
     def _draw_prompt(self, screen: pygame.Surface, ready: bool) -> None:
+        """Draw the confirmation prompt at the bottom of the screen.
+
+        Args:
+            screen: Pygame surface where the prompt is drawn.
+            ready: True if the player has typed at least one character.
+        """
+
         if self._text_font is None:
             return
         if ready and self._blink_timer >= self._BLINK_INTERVAL:
@@ -120,4 +167,6 @@ class FinishGameView:
         screen.blit(surf, surf.get_rect(center=(w // 2, h * 17 // 20)))
 
     def show_error(self) -> None:
+        """Start the timer to display an empty name error message."""
+
         self._error_timer = self._ERROR_DURATION
