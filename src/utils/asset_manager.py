@@ -1,9 +1,12 @@
-import pygame
 import sys
 from enum import Enum
 
+import pygame
+
 
 class ImageAsset(Enum):
+    """Store file paths and alpha settings for single game images."""
+
     BG_MENU = ("assets/background.png", False)
     BG_GAME = ("assets/game_background.png", False)
     TITLE = ("assets/title.png", True)
@@ -20,6 +23,8 @@ class ImageAsset(Enum):
 
 
 class SheetAsset(Enum):
+    """Store file paths and frame counts for game sprite sheets."""
+
     PACMAN = ("assets/pacman.png", 4)
     BLINKY = ("assets/blinky.png", 4)
     PINKY = ("assets/pinky.png", 4)
@@ -30,11 +35,22 @@ class SheetAsset(Enum):
 
 
 class AssetManager:
+    """Load, split, and cache images and sprite sheets for the game."""
+
     _images: dict[ImageAsset, pygame.Surface] = {}
     _sheets: dict[SheetAsset, list[pygame.Surface]] = {}
 
     @classmethod
     def get_image(cls, asset: ImageAsset) -> pygame.Surface:
+        """Load an image from disk or return it from the cache.
+
+        Args:
+            asset: ImageAsset enum member to load.
+
+        Returns:
+            The loaded Pygame surface for the requested image.
+        """
+
         if asset in cls._images:
             return cls._images[asset]
 
@@ -51,6 +67,15 @@ class AssetManager:
 
     @classmethod
     def get_sheet(cls, asset: SheetAsset) -> list[pygame.Surface]:
+        """Load a sprite sheet, split it into frames, and cache them.
+
+        Args:
+            asset: SheetAsset enum member to load and split.
+
+        Returns:
+            List of Pygame surfaces, one for each animation frame.
+        """
+
         if asset in cls._sheets:
             return cls._sheets[asset]
 
@@ -75,6 +100,8 @@ class AssetManager:
 
     @classmethod
     def preload_all(cls) -> None:
+        """Load and cache all game images and sprite sheets at startup."""
+
         for image in ImageAsset:
             cls.get_image(image)
 

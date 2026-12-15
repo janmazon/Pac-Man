@@ -1,10 +1,18 @@
 import pygame
+
 from src.utils import AssetManager, ImageAsset, SheetAsset
 
 
 class MainMenuView:
+    """Render the main menu with title, options, and cursor."""
 
     def __init__(self, options: list[str]) -> None:
+        """Initialize the main menu view with its menu options.
+
+        Args:
+            options: List of text labels to show in the main menu.
+        """
+
         self._options = options
         self._bg_original: pygame.Surface | None = None
         self._bg_scaled: pygame.Surface | None = None
@@ -20,7 +28,7 @@ class MainMenuView:
         self._assets_loaded: bool = False
 
     def load_assets(self) -> None:
-        """Load menu images (needs the display to be created)."""
+        """Load the background, title, and Pac-Man sprites once."""
 
         if self._assets_loaded:
             return
@@ -32,7 +40,12 @@ class MainMenuView:
         self._assets_loaded = True
 
     def resize(self, width: int, height: int) -> None:
-        """Rescale cached images (and later fonts/layout) to the window."""
+        """Resize fonts, background, title, and sprites to the window.
+
+        Args:
+            width: New window width in pixels.
+            height: New window height in pixels.
+        """
 
         self._size = (width, height)
         self._title_font = pygame.font.Font(None, height // 8)
@@ -51,6 +64,12 @@ class MainMenuView:
                 self._title_src, (target_w, target_h))
 
     def draw(self, screen: pygame.Surface, selected: int) -> None:
+        """Draw the background and main menu on the screen.
+
+        Args:
+            screen: Pygame surface where the menu is drawn.
+            selected: Index of the currently selected option.
+        """
 
         if self._bg_scaled is not None:
             screen.blit(self._bg_scaled, (0, 0))
@@ -60,6 +79,12 @@ class MainMenuView:
         self._draw_menu(screen, selected)
 
     def _draw_menu(self, screen: pygame.Surface, selected: int) -> None:
+        """Draw the title, menu options, and Pac-Man selector.
+
+        Args:
+            screen: Pygame surface where the menu is drawn.
+            selected: Index of the currently selected option.
+        """
 
         w, h = self._size
         if self._title_font is None or self._option_font is None:
@@ -95,7 +120,8 @@ class MainMenuView:
                         (rect.left - gap - radius, rect.centery), radius)
 
     def _rescale_assets(self) -> None:
+        """Resize the Pac-Man selector sprites to the current scale."""
+
         size = (self._scale, self._scale)
         self._pacman_frames = [
-            pygame.transform.smoothscale(f, size) for f in self._pacman_src
-        ]
+            pygame.transform.smoothscale(f, size) for f in self._pacman_src]
