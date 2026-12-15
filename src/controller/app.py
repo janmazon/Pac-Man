@@ -1,22 +1,36 @@
 import pygame
 
-from .screen_manager import ScreenManager
-from .main_menu_screen import MainMenuScreen
 from src.models import Highscore, GameConfig
 from src.utils import AssetManager
+from .screen_manager import ScreenManager
+from .main_menu_screen import MainMenuScreen
 
 
 class App:
-    """Owns the window and runs the main loop."""
+    """Manage the Pygame window and run the main game loop."""
 
     _FPS: int = 60
 
     def __init__(self, cfg: GameConfig) -> None:
+        """Initialize the application with the game configuration.
+
+        Args:
+            cfg: Game configuration shared with the screen manager.
+        """
+
         self._cfg: GameConfig = cfg
         self._running: bool = False
 
     def run(self, highscores: list[Highscore]) -> None:
+        """Initialize Pygame, open the window, and run the main loop.
+
+        Args:
+            highscores: List of loaded highscores passed to the screen
+                manager.
+        """
+
         pygame.init()
+
         try:
             info = pygame.display.Info()
             size = (info.current_w * 2 // 3, info.current_h * 2 // 3)
@@ -29,6 +43,7 @@ class App:
             manager.switch(MainMenuScreen(manager))
 
             self._running = True
+
             while self._running and manager.current is not None:
                 dt = clock.tick(self._FPS) / 1000
 
@@ -41,5 +56,6 @@ class App:
                 manager.update(dt)
                 manager.draw(screen)
                 pygame.display.flip()
+
         finally:
             pygame.quit()

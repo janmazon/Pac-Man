@@ -1,25 +1,31 @@
-import pygame
 import math
 import sys
-from .screen import Screen
-from .screen_manager import ScreenManager
+from enum import Enum
+
+import pygame
+from mazegenerator import MazeGenerator
+
 from src.models import Level, Directions, Status, Ghost
 from src.view import GameView
+from .screen import Screen
+from .screen_manager import ScreenManager
 from .pause_screen import PauseScreen
-from mazegenerator import MazeGenerator
-from enum import Enum
 from .finish_game_screen import FinishGameScreen
 
 
 class Phase(Enum):
-    READY = "ready"                  # banner de "Ready!"
-    WAITING = "waiting"              # esperando la primera tecla; reloj parado
+    """Represent the gameplay phases of a level."""
+
+    READY = "ready"
+    WAITING = "waiting"
     PLAYING = "playing"
-    HIT = "hit"                      # congelado tras el choque
+    HIT = "hit"
     LEVEL_COMPLETE = "level_complete"
 
 
 class Cheats(Enum):
+    """Define the cheat actions available during gameplay."""
+
     SKIP_LEVEL = "skip_level"
     INVINCIBILITY = "invincibility"
     GHOST_FREEZE = "ghost_freeze"
@@ -29,6 +35,7 @@ class Cheats(Enum):
 
 
 class GameScreen(Screen):
+    """Manage gameplay state, input, collisions, timers, and levels."""
 
     _HIT_DELAY: float = 1.5
     _HIT_DISTANCE: float = 0.5
@@ -53,6 +60,12 @@ class GameScreen(Screen):
     }
 
     def __init__(self, manager: "ScreenManager", level: Level) -> None:
+        """Initialize the game screen for the first level.
+
+        Args:
+            manager: ScreenManager that controls screen transitions.
+            level: Initial Level model to play.
+        """
 
         super().__init__(manager)
         cfg = manager.cfg
@@ -70,27 +83,41 @@ class GameScreen(Screen):
 
     @property
     def _can_move(self) -> bool:
+        """Return True if Pac-Man is allowed to process movement input."""
+
         return self._phase in (Phase.WAITING, Phase.PLAYING)
 
     def on_enter(self) -> None:
+        """Load game view assets and resize the view to the window."""
 
-        self._view.load_assets()          # necesita la ventana ya creada
+        self._view.load_assets()
         surface = pygame.display.get_surface()
 
         if surface is not None:
             self._view.resize(*surface.get_size())
 
     def on_resize(self, width: int, height: int) -> None:
+        """Resize the game view when the window size changes.
+
+        Args:
+            width: New window width in pixels.
+            height: New window height in pixels.
+        """
+
         self._view.resize(width, height)
 
     def handle_event(self, event: pygame.event.Event) -> None:
+        """Process pause, cheat, and movement keyboard events.
+
+        Args:
+            event: Pygame event received by the game screen.
+        """
+
         if event.type != pygame.KEYDOWN:
             return
-
         if event.key == pygame.K_SPACE:
             self._manager.push(PauseScreen(self._manager))
             return
-
         if not self._can_move:
             return
 
@@ -106,6 +133,11 @@ class GameScreen(Screen):
                 self._phase = Phase.PLAYING
 
     def _activate_cheats(self, cheat: Cheats) -> None:
+        """Apply the selected cheat action to the current game state.
+
+        Args:
+            cheat: Cheats enum member triggered by the player.
+        """
 
         match cheat:
             case Cheats.SKIP_LEVEL:
@@ -122,10 +154,18 @@ class GameScreen(Screen):
                 self._finish_game(victory=False)
 
     def _freeze_ghosts(self) -> None:
+        """Toggle the freeze cheat on all ghosts in the current level."""
+
         for ghost in self._ghosts:
             ghost.toggle_freeze()
 
     def update(self, dt: float) -> None:
+        """Update the game according to the current gameplay phase.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         match self._phase:
             case Phase.READY:
                 self._ready_timer = max(0.0, self._ready_timer - dt)
@@ -143,6 +183,11 @@ class GameScreen(Screen):
                 pass
 
     def _update_playing(self, dt: float) -> None:
+        """Advance timer, Pac-Man, ghosts, collisions, and win check.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
 
         self._time = max(0.0, self._time - dt)
         if self._time <= 0.0:
@@ -161,6 +206,12 @@ class GameScreen(Screen):
             self._level_complete_timer = 2.0
 
     def _update_ghosts(self, dt: float) -> None:
+        """Update movement for all unfrozen ghosts based on their status.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         target = self._pacman.getCoords()
         for ghost in self._ghosts:
             if ghost.is_frozen():
@@ -174,7 +225,15 @@ class GameScreen(Screen):
                     ghost.return_home(self._level, dt)
 
     def _handle_ghost_collisions(self) -> bool:
-        """Eat edible ghosts; return True if Pac-Man was hit."""
+        """Resolve collisions between Pac-Man and overlapping ghosts.
+
+        Eats frightened ghosts and triggers a hit if an active ghost
+        touches a non-invincible Pac-Man.
+
+        Returns:
+            True if Pac-Man was hit by a ghost, False otherwise.
+        """
+
         for ghost in self._touching_ghosts():
             if ghost.is_edible():
                 self._level.eat_ghost(ghost)
@@ -182,35 +241,57 @@ class GameScreen(Screen):
                   and not self._pacman.is_invincible()):
                 self._on_ghost_hit()
                 return True
+
         return False
 
     def _update_hit(self, dt: float) -> None:
+        """Count down the freeze delay after Pac-Man loses a life.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         self._hit_timer -= dt
         if self._hit_timer <= 0.0:
             self._after_hit()
 
     def _update_level_complete(self, dt: float) -> None:
+        """Count down the banner delay before advancing to the next level.
+
+        Args:
+            dt: Time passed since the last frame in seconds.
+        """
+
         self._level_complete_timer = max(
             0.0, self._level_complete_timer - dt)
         if self._level_complete_timer <= 0.0:
             self._advance_level()
 
     def _on_ghost_hit(self) -> None:
+        """Remove one life from Pac-Man and enter the hit freeze phase."""
+
         self._pacman.lose_life()
         self._hit_timer = self._HIT_DELAY
         self._phase = Phase.HIT
 
     def _after_hit(self) -> None:
+        """End the game if no lives remain, or respawn all entities."""
+
         if self._pacman.getLives() <= 0:
             self._finish_game(victory=False)
             return
         self._pacman.respawn()
-        self._phase = Phase.PLAYING      # el reloj sigue corriendo
+        self._phase = Phase.PLAYING
         for ghost in self._ghosts:
             ghost.teleport_to_respawn()
 
     def _touching_ghosts(self) -> list[Ghost]:
-        """Ghosts whose sprite overlaps Pac-Man's right now."""
+        """Return ghosts currently overlapping Pac-Man's visual position.
+
+        Returns:
+            List of Ghost instances within hit distance of Pac-Man.
+        """
+
         px, py = self._pacman.get_visual_coords()
         touching: list[Ghost] = []
         for ghost in self._ghosts:
@@ -220,6 +301,8 @@ class GameScreen(Screen):
         return touching
 
     def _advance_level(self) -> None:
+        """Generate and start the next level, or finish with victory."""
+
         self._level_num += 1
         if self._level_num > self._max_levels:
             self._finish_game(victory=True)
@@ -250,10 +333,23 @@ class GameScreen(Screen):
         self._phase = Phase.READY
 
     def draw(self, surface: pygame.Surface) -> None:
+        """Draw the game view, HUD, and active phase banner.
+
+        Args:
+            surface: Pygame surface where the game is drawn.
+        """
+
         self._view.draw(surface, self._time, self._level_num,
                         self._phase == Phase.READY,
                         self._phase == Phase.LEVEL_COMPLETE)
 
     def _finish_game(self, victory: bool = False) -> None:
+        """Switch to the end-of-game screen with the final score.
+
+        Args:
+            victory: True if the player completed all levels, False
+                otherwise.
+        """
+
         self._manager.switch(
             FinishGameScreen(self._manager, self._level.getScore(), victory))
