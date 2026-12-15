@@ -1,5 +1,3 @@
-# Borrar el método print info
-
 from src.factories import GhostFactory
 from .maze import Maze
 from .pacman import PacMan
@@ -17,7 +15,6 @@ class Level:
     _ghosts: list[Ghost]
     _pacman: PacMan
     _score: int
-    _cheats: bool
 
     def __init__(self, mazegen: list[list[int]],
                  cfg: GameConfig = GameConfig()) -> None:
@@ -236,21 +233,8 @@ class Level:
         ghost.setEaten()
         self._score += self._points_ghost
 
-    def activate_cheats(self) -> None:
-        """Mark cheats as active for this level."""
-
-        self._cheats = True
-
     def _precompute_home_maps(self) -> None:
         """Calculate and cache distance maps to each ghost's respawn."""
 
         for ghost in self._ghosts:
             self._maze.get_distance_map(ghost.getRespawn())
-
-    def print_info(self) -> None:
-
-        self._pacman.print_info()
-        for i in range(0, 4):
-            self._ghosts[i].print_info()
-
-        self._maze.print_info()

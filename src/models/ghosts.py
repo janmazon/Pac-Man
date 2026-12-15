@@ -1,5 +1,3 @@
-# Borrar los comentarios de pick_walkable y el método print info
-
 from abc import ABC, abstractmethod
 from enum import Enum
 from typing import TYPE_CHECKING
@@ -316,8 +314,6 @@ class Ghost(ABC):
 
         target = self.chase_target_tile(level)
         if target != self._previous_target or self._chase_map is None:
-            print(f"[{self._personality.value}] recalculo: "
-                  f"{self._previous_target} -> {target}")
             self._chase_map = level.getMaze().calculate_distance_map(target)
             self._previous_target = target
 
@@ -354,12 +350,10 @@ class Ghost(ABC):
 
         maze = level.getMaze()
 
-        # TODO: recorrer los candidatos en orden
-        #       - si maze.is_walkable(candidato): devolverlo
         for candidate in candidates:
             if maze.is_walkable(candidate):
                 return candidate
-        # TODO: si ninguno vale, devolver fallback
+
         return fallback
 
     def teleport_to_respawn(self) -> None:
@@ -367,11 +361,7 @@ class Ghost(ABC):
 
         self._coords = self._respawn_point
         self._prev_coords = self._respawn_point
-
-    def print_info(self) -> None:
-        print(f"Hello I'm Ghost {self._personality.value}")
-        print(f"My status is: {self._status.value}")
-        print("And my chase is:", end="")
+        self._move_progress = 1.0
 
 
 class Blinky(Ghost):
@@ -407,7 +397,7 @@ class Pinky(Ghost):
 
     _personality: Personality = Personality.PINKY
     _color: Color = Color.PINK
-    _LOOKAHEAD = 3
+    _LOOKAHEAD: int = 3
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         """Initialize Pinky at the given starting coordinates.

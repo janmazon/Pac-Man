@@ -56,7 +56,7 @@ class FinishGameScreen(Screen):
 
         if event.type != pygame.KEYDOWN:
             return
-        if event.key == pygame.K_RETURN:
+        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self._confirm()
         elif event.key == pygame.K_BACKSPACE:
             self._remove_character()
