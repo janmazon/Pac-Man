@@ -1,9 +1,11 @@
 import sys
+
 from src.controller import App
 from src.utils import Parser
 
 
 def show_cheats() -> None:
+    """Print the list of available cheat keys in the terminal."""
 
     print("========= CHEAT CODES ===========")
     print("SKIP_LEVEL = L")
@@ -15,6 +17,7 @@ def show_cheats() -> None:
 
 
 def main() -> None:
+    """Parse arguments, load config and highscores, and start the game."""
 
     if len(sys.argv) != 2:
         print("Usage: python3 pac-man.py <config.json>")
