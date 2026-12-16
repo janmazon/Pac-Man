@@ -10,3 +10,5 @@ venv/
 .pytest_cache/
 .python-version
 data/*
+build/
+dist/
