@@ -29,7 +29,6 @@ class Level:
         self._initialize_pacman(cfg.lives)
         self._initialize_ghosts()
         self._score = 0
-        self._cheats = False
         self._points_pellet = cfg.points_pellet
         self._points_super = cfg.points_superpellet
         self._frightened_duration = cfg.frightened_duration
