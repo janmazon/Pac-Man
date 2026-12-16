@@ -9,6 +9,6 @@ venv/
 .mypy_cache/
 .pytest_cache/
 .python-version
-data/*
+data/
 build/
 dist/
