@@ -1,5 +1,3 @@
-# Borrar el metodo print info
-
 from typing import TYPE_CHECKING
 
 from .directions import Directions
