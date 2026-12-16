@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -247,6 +248,11 @@ class Parser:
             return default
 
         value = float(value)
+
+        if not math.isfinite(value):
+            print(f"Warning: invalid value for '{key}'. "
+                  f"Using default ({default})")
+            return default
 
         if value < min_val:
             print(f"Warning: {key} is smaller than {min_val} "
