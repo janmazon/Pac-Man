@@ -141,16 +141,27 @@ class GameScreen(Screen):
 
         match cheat:
             case Cheats.SKIP_LEVEL:
+                print("[CHEAT] Level skipped")
                 self._advance_level()
             case Cheats.EXTRA_LIVES:
                 self._pacman.increase_lives()
+                lives = self._pacman.getLives()
+                print(f"[CHEAT] Extra life (total: {lives})")
             case Cheats.GHOST_FREEZE:
                 self._freeze_ghosts()
+                frozen = bool(self._ghosts and self._ghosts[0].is_frozen())
+                state = "ON" if frozen else "OFF"
+                print(f"[CHEAT] Ghosts freeze: {state}")
             case Cheats.INCREASE_SPEED:
                 self._pacman.speed_cheat()
+                state = "ON" if self._pacman.is_speed_cheat() else "OFF"
+                print(f"[CHEAT] Speed boost: {state}")
             case Cheats.INVINCIBILITY:
                 self._pacman.change_invincibility()
+                state = "ON" if self._pacman.is_invincible() else "OFF"
+                print(f"[CHEAT] Invinsibility: {state}")
             case Cheats.GAME_OVER:
+                print("[CHEAT] Instant game over")
                 self._finish_game(victory=False)
 
     def _freeze_ghosts(self) -> None:
@@ -277,10 +288,11 @@ class GameScreen(Screen):
     def _after_hit(self) -> None:
         """End the game if no lives remain, or respawn all entities."""
 
-        if self._pacman.getLives() <= 0:
+        if self._pacman.getLives() < 0:
             self._finish_game(victory=False)
             return
         self._pacman.respawn()
+        self._level.setFrightenedTimer(0.0)
         self._phase = Phase.PLAYING
         for ghost in self._ghosts:
             ghost.teleport_to_respawn()

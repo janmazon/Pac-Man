@@ -29,12 +29,12 @@ class Level:
         self._initialize_pacman(cfg.lives)
         self._initialize_ghosts()
         self._score = 0
-        self._cheats = False
         self._points_pellet = cfg.points_pellet
         self._points_super = cfg.points_superpellet
         self._frightened_duration = cfg.frightened_duration
         self._frightened_timer: float = 0.0
         self._points_ghost = cfg.points_ghost
+        self._ghost_streak: int = 0
         self._precompute_home_maps()
 
     def getMaze(self) -> Maze:
@@ -106,6 +106,8 @@ class Level:
         """
 
         self._frightened_timer = timer
+        if self._frightened_timer <= 0.0:
+            self._ghost_streak = 0
 
     def _initialize_pacman(self, lives: int = 3) -> None:
         """Create Pac-Man at the center cell of the maze.
@@ -155,6 +157,7 @@ class Level:
             cell.setPellet(PelletType.NONE)
             self._score += self._points_super
             self._frightened_timer = self._frightened_duration
+            self._ghost_streak = 0
 
             for ghost in self._ghosts:
                 if ghost.getStatus() != Status.EATEN:
@@ -197,6 +200,7 @@ class Level:
         if self._frightened_timer > 0.0:
             self._frightened_timer = max(0.0, self._frightened_timer - dt)
             if self._frightened_timer <= 0.0:
+                self._ghost_streak = 0
                 for ghost in self._ghosts:
                     if ghost.getStatus() == Status.FRIGHTENED:
                         ghost.setStatus(Status.CHASE)
@@ -231,7 +235,8 @@ class Level:
         """
 
         ghost.setEaten()
-        self._score += self._points_ghost
+        self._score += self._points_ghost * (2 ** self._ghost_streak)
+        self._ghost_streak += 1
 
     def _precompute_home_maps(self) -> None:
         """Calculate and cache distance maps to each ghost's respawn."""

@@ -357,11 +357,15 @@ class Ghost(ABC):
         return fallback
 
     def teleport_to_respawn(self) -> None:
-        """Immediately place the ghost back at its respawn coordinates."""
+        """Immediately place the ghost back at its respawn coordinates and
+        return to chase state.
+        """
 
         self._coords = self._respawn_point
         self._prev_coords = self._respawn_point
         self._move_progress = 1.0
+        self._respawn_timer = 0.0
+        self.setStatus(Status.CHASE)
 
 
 class Blinky(Ghost):

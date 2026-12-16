@@ -10,7 +10,6 @@ class Maze:
     UNREACHABLE: int = -1
 
     _map: list[list[Cell]]
-    _test: list[list[int]]
     _height: int
     _width: int
     _distance_maps: dict[tuple[int, int], list[list[int]]]
