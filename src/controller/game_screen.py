@@ -277,10 +277,11 @@ class GameScreen(Screen):
     def _after_hit(self) -> None:
         """End the game if no lives remain, or respawn all entities."""
 
-        if self._pacman.getLives() <= 0:
+        if self._pacman.getLives() < 0:
             self._finish_game(victory=False)
             return
         self._pacman.respawn()
+        self._level.setFrightenedTimer(0.0)
         self._phase = Phase.PLAYING
         for ghost in self._ghosts:
             ghost.teleport_to_respawn()

@@ -527,6 +527,8 @@ class GameView:
             return
 
         lives = self._level.getPacman().getLives()
+        if lives == -1:
+            lives = 0
         score = self._level.getScore()
         minutes, seconds = divmod(int(elapsed_seconds), 60)
 

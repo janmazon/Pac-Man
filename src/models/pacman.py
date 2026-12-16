@@ -101,7 +101,7 @@ class PacMan:
     def lose_life(self) -> None:
         """Decrease Pac-Man's lives by one and reset the animation timer."""
 
-        self._lives = max(0, self._lives - 1)
+        self._lives = max(-1, self._lives - 1)
         self._animation_timer = 0.0
 
     def respawn(self) -> None:
