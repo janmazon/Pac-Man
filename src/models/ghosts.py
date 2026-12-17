@@ -147,6 +147,11 @@ class Ghost(ABC):
         self.setStatus(Status.EATEN)
         self._respawn_timer = respawn_delay
 
+    def getPersonality(self) -> Personality:
+        """Return the personality of this ghost."""
+
+        return self._personality
+
     def is_edible(self) -> bool:
         """Return True if the ghost is frightened and can be eaten."""
 
@@ -437,6 +442,7 @@ class Inky(Ghost):
 
     _personality: Personality = Personality.INKY
     _color: Color = Color.CYAN
+    _PIVOT_AHEAD: int = 2
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         """Initialize Inky at the given starting coordinates.
@@ -456,6 +462,25 @@ class Inky(Ghost):
         Returns:
             The target (x, y) grid coordinates.
         """
+
+        blinky = next(
+            (g for g in level.getGhosts()
+             if g.getPersonality() == Personality.BLINKY),
+            None)
+
+        pacman = level.getPacman()
+        px, py = pacman.getCoords()
+        fx, fy = pacman.getFacing().value
+
+        pivot_x, pivot_y = (px + fx * self._PIVOT_AHEAD,
+                            py + fy * self._PIVOT_AHEAD)
+
+        if blinky is None:
+            return (px, py)
+
+        bx, by = blinky.getCoords()
+
+        vx, vy = (pivot_x - bx, pivot_y - by)
 
         return level.getPacman().getCoords()
 
