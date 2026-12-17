@@ -159,7 +159,7 @@ class GameScreen(Screen):
             case Cheats.INVINCIBILITY:
                 self._pacman.change_invincibility()
                 state = "ON" if self._pacman.is_invincible() else "OFF"
-                print(f"[CHEAT] Invinsibility: {state}")
+                print(f"[CHEAT] Invincibility: {state}")
             case Cheats.GAME_OVER:
                 print("[CHEAT] Instant game over")
                 self._finish_game(victory=False)
