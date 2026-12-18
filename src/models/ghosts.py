@@ -147,6 +147,11 @@ class Ghost(ABC):
         self.setStatus(Status.EATEN)
         self._respawn_timer = respawn_delay
 
+    def getPersonality(self) -> Personality:
+        """Return the personality of this ghost."""
+
+        return self._personality
+
     def is_edible(self) -> bool:
         """Return True if the ghost is frightened and can be eaten."""
 
@@ -437,6 +442,7 @@ class Inky(Ghost):
 
     _personality: Personality = Personality.INKY
     _color: Color = Color.CYAN
+    _PIVOT_AHEAD: int = 2
 
     def __init__(self, p_coords: tuple[int, int]) -> None:
         """Initialize Inky at the given starting coordinates.
@@ -448,16 +454,53 @@ class Inky(Ghost):
         super().__init__(p_coords)
 
     def chase_target_tile(self, level: "Level") -> tuple[int, int]:
-        """Return Inky's target cell for chasing Pac-Man.
+        """Target the mirror of Blinky's position around a pivot cell.
+
+        The pivot is the cell a few tiles ahead of Pac-Man(self._PIVOT_AHEAD).
+        The vector from Blinky to the pivot is doubled, and the target is
+        where it ends. If that cell is not walkable, the target moves back
+        along the vector towards the pivot, and finally to Pac-Man's own cell.
 
         Args:
-            level: Current game level.
+            level: Current game level with Pac-Man, Blinky, and the maze.
 
         Returns:
-            The target (x, y) grid coordinates.
+            The target (x, y) grid coordinates, always a walkable cell.
         """
 
-        return level.getPacman().getCoords()
+        blinky = next(
+            (g for g in level.getGhosts()
+             if g.getPersonality() == Personality.BLINKY),
+            None)
+
+        pacman = level.getPacman()
+        px, py = pacman.getCoords()
+        fx, fy = pacman.getFacing().value
+
+        pivot_x, pivot_y = (px + fx * self._PIVOT_AHEAD,
+                            py + fy * self._PIVOT_AHEAD)
+
+        if blinky is None:
+            return (px, py)
+
+        bx, by = blinky.getCoords()
+
+        vx, vy = (pivot_x - bx, pivot_y - by)
+
+        n = max(abs(vx), abs(vy))
+
+        candidates: list[tuple[int, int]] = []
+        if n == 0:
+            candidates.append((pivot_x, pivot_y))
+        else:
+
+            for j in range(n, -1, -1):
+                cx = pivot_x + vx * j/n
+                cy = pivot_y + vy * j/n
+                candidate = (round(cx), round(cy))
+                candidates.append(candidate)
+
+        return self._pick_walkable(level, candidates, (px, py))
 
 
 class Clyde(Ghost):
