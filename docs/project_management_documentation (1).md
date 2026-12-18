@@ -103,3 +103,24 @@ gantt
 * **Architectural Refactoring Merges**: Moving from a single `src/view/pygame.py` file to separate `controller/` and `view/` packages, and later integrating `GameConfig` across 10 files, produced significant merge conflicts between `blinky` and `inky` that required manual resolution.
 * **NFS Lock File Incident**: Deleting `src/__main__.py` and moving files on 42's NFS filesystem while a desktop portal process (`xdg-document-portal`) held a handle created a `.nfs000...` artifact that was briefly committed and then cleanly removed.
 * **Strict Type-Checking (`mypy --strict`)**: Encountered implicit re-export errors in `src/utils/__init__.py` and missing return annotations on `__init__` methods; resolved by importing models directly from `src.models` and adding explicit annotations.
+
+
+
+
+Las decisiones técnicas principales que definen la arquitectura y funcionamiento del proyecto son:
+
+- Arquitectura MVC con pila de pantallas (ScreenManager): se separó la lógica de dominio (src/models), el renderizado (src/view), el control de flujo y eventos (src/controller), la creación de entidades (src/factories) y las utilidades de E/S (src/utils). Gestionar las pantallas como una pila (push, pop, switch) permite abrir superposiciones como PauseScreen o InstructionsScreen sin destruir el estado de la partida en GameScreen, y propagar eventos de redimensionado (VIDEORESIZE) a todas las capas activas
+
+- Precarga centralizada de recursos y escalado dinámico (AssetManager + Pygame): todas las imágenes y hojas de sprites se cargan y dividen una sola vez al arrancar (preload_all()), evitando tirones por lectura de disco durante la partida. Las vistas reescalan fuentes, laberinto y HUD dinámicamente al cambiar el tamaño de ventana. Además, _resolve_path() detecta si el juego corre desde código fuente o empaquetado (sys._MEIPASS) para localizar los assets sin fallos.
+
+- Configuración inmutable con inyección de dependencias (GameConfig): las opciones de partida se guardan en dataclass(frozen=True) (GameConfig y LevelConfig) y se inyectan de arriba abajo (pac-man.py → App → ScreenManager → pantallas y Level). Así se evita estado global mutable y se garantiza que todas las capas lean los mismos parámetros validados.
+
+- Parser JSON tolerante a fallos con soporte de comentarios (Parser): se implementó un eliminador de comentarios carácter a carácter (_strip_comments) que soporta #, // y /* */ sin romper cadenas entrecomilladas. Sobre el JSON limpio se validan tipos, se ajustan valores fuera de rango (clamping), se fuerzan dimensiones impares de laberinto y se garantiza un mínimo de 10 niveles, registrando avisos claros en lugar de lanzar tracebacks.
+
+- Integración desacoplada del paquete externo mazegenerator: se consume mazegenerator-2.1.0 tal cual, sin modificarlo, con perfect=False para evitar callejones sin salida. El adaptador recae en Maze y Cell, que decodifican la máscara de bits de paredes y el bloque central 42 (valor 15). El nivel 1 usa la semilla fija de config.json y los niveles siguientes se generan aleatoriamente, con llamadas protegidas por try/except.
+
+- IA de fantasmas con GhostFactory, máquina de estados y BFS: el patrón Factory (GhostFactory) desacopla la creación de las cuatro personalidades en las esquinas. Cada fantasma gestiona estados independientes (START, CHASE, FRIGHTENED, EATEN, más el estado de congelación del modo cheat) y navega con mapas de distancias por BFS (Maze.calculate_distance_map). Los mapas de retorno a las esquinas se precalculan y cachean al iniciar el nivel para el estado EATEN, mientras que los mapas de persecución solo se recalculan cuando cambia la casilla objetivo. El movimiento interpolado (get_visual_coords) y la colisión por distancia euclidiana (_HIT_DISTANCE = 0.5) suavizan la jugabilidad frente a una cuadrícula discreta.
+
+- Persistencia de récords en JSON validado con Pydantic (Highscore): en lugar de añadir una base de datos, se optó por un JSON local legible y ligero, validado con un modelo de Pydantic que impone nombres de hasta 10 caracteres alfanuméricos o espacios, puntuaciones no negativas, ordenación descendente y recorte automático al Top 10. El sistema tolera archivos ausentes o corruptos y resuelve rutas relativas respecto a la carpeta del ejecutable o del proyecto (_resolve_highscore_path).
+
+- Entorno reproducible, tipado estricto y empaquetado autónomo: se usa uv (pyproject.toml y uv.lock) junto con un Makefile para automatizar instalación, ejecución, depuración y análisis estático (flake8 y mypy --strict con el plugin de Pydantic). Para la distribución en Itch.io se eligió PyInstaller en modo carpeta (--onedir mediante pac-man.spec y package.sh), manteniendo config.json e INSTRUCTIONS.txt accesibles y editables junto al binario y permitiendo arrancar sin argumentos cuando sys.frozen está activo.   
