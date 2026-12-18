@@ -1,5 +1,3 @@
-# Borrar el metodo print info
-
 from typing import TYPE_CHECKING
 
 from .directions import Directions
@@ -98,10 +96,15 @@ class PacMan:
         step = int(self._animation_timer / self._FRAME_DURATION)
         return self._PACMAN_SEQUENCE[step % len(self._PACMAN_SEQUENCE)]
 
+    def is_speed_cheat(self) -> bool:
+        """Return True if Pac-Man's speed cheat is currently active."""
+
+        return self._cheats
+
     def lose_life(self) -> None:
         """Decrease Pac-Man's lives by one and reset the animation timer."""
 
-        self._lives = max(0, self._lives - 1)
+        self._lives = max(-1, self._lives - 1)
         self._animation_timer = 0.0
 
     def respawn(self) -> None:

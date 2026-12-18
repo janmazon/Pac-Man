@@ -1,6 +1,7 @@
 # Pac-Man configuration
 
 {
+    // Persistent highscore file location
     "highscore_filename": "data/highscores.json",
     "lives": 3,
     "points_pellet": 10,
@@ -9,6 +10,7 @@
     "frightened_duration": 10.0,
     "level_max_time": 300,
     "seed": 42,
+    /* Level definitions (10 levels minimum; odd dimensions: width 19–51, height 11–35) */
     "levels": [
         {"width": 19, "height": 11},
         {"width": 19, "height": 11},

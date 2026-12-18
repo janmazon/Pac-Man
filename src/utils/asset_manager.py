@@ -1,5 +1,6 @@
 import sys
 from enum import Enum
+from pathlib import Path
 
 import pygame
 
@@ -55,14 +56,15 @@ class AssetManager:
             return cls._images[asset]
 
         path, alpha = asset.value
+        full_path = cls._resolve_path(path)
         try:
-            raw = pygame.image.load(path)
+            raw = pygame.image.load(full_path)
             surface = raw.convert_alpha() if alpha else raw.convert()
             cls._images[asset] = surface
             return surface
 
         except (pygame.error, FileNotFoundError) as e:
-            print(f"Error loading {path}: {e}")
+            print(f"Error loading {full_path}: {e}")
             sys.exit(1)
 
     @classmethod
@@ -80,9 +82,10 @@ class AssetManager:
             return cls._sheets[asset]
 
         path, n_frames = asset.value
+        full_path = cls._resolve_path(path)
         frames: list[pygame.Surface] = []
         try:
-            sheet = pygame.image.load(path).convert_alpha()
+            sheet = pygame.image.load(full_path).convert_alpha()
             frame_w = sheet.get_width() // n_frames
             frame_h = sheet.get_height()
 
@@ -95,7 +98,7 @@ class AssetManager:
             return frames
 
         except (pygame.error, FileNotFoundError) as e:
-            print(f"Error loading {path}: {e}")
+            print(f"Error loading {full_path}: {e}")
             sys.exit(1)
 
     @classmethod
@@ -107,3 +110,21 @@ class AssetManager:
 
         for sheet in SheetAsset:
             cls.get_sheet(sheet)
+
+    @staticmethod
+    def _resolve_path(relative_path: str) -> str:
+        """Resolve an asset path for source runs and PyInstaller builds.
+
+        Args:
+            relative_path: Asset path relative to the project root.
+
+        Returns:
+            Absolute path string pointing to the asset file.
+        """
+
+        meipass = getattr(sys, "_MEIPASS", None)
+        if isinstance(meipass, str):
+            base_dir = Path(meipass)
+        else:
+            base_dir = Path(__file__).resolve().parents[2]
+        return str(base_dir / relative_path)

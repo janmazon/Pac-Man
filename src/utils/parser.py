@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,10 +24,11 @@ class Parser:
             to lowest.
         """
 
+        resolved_path = Parser._resolve_highscore_path(path)
         data: list[dict[str, Any]] = []
 
         try:
-            with open(path, encoding="UTF-8") as file:
+            with open(resolved_path, encoding="UTF-8") as file:
                 raw = json.load(file)
                 if isinstance(raw, list):
                     data = raw
@@ -35,7 +37,7 @@ class Parser:
             return []
 
         except (json.JSONDecodeError, OSError) as e:
-            print(f"Error loading {path}: {e}")
+            print(f"Error loading {resolved_path}: {e}")
             return []
 
         highscores: list[Highscore] = []
@@ -63,15 +65,18 @@ class Parser:
             highscores, key=lambda h: h.score, reverse=True)[:10]
 
         data: list[dict[str, Any]] = []
+
         for h in top_scores:
             data.append({"name": h.name.strip()[:10], "score": h.score})
 
+        resolved_path = Parser._resolve_highscore_path(path)
+
         try:
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w", encoding="UTF-8") as file:
+            resolved_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(resolved_path, "w", encoding="UTF-8") as file:
                 json.dump(data, file, indent=4, ensure_ascii=False)
         except OSError as e:
-            print(f"Error saving {path}: {e}")
+            print(f"Error saving {resolved_path}: {e}")
 
     @staticmethod
     def _strip_comments(raw_text: str) -> str:
@@ -248,6 +253,11 @@ class Parser:
 
         value = float(value)
 
+        if not math.isfinite(value):
+            print(f"Warning: invalid value for '{key}'. "
+                  f"Using default ({default})")
+            return default
+
         if value < min_val:
             print(f"Warning: {key} is smaller than {min_val} "
                   f"Adjusted to {min_val}")
@@ -338,6 +348,7 @@ class Parser:
 
         if len(levels) < 10:
             print("Warning: fewer than 10 levels. Padding to 10")
+
             while len(levels) < 10:
                 if levels:
                     levels.append(levels[-1])
@@ -345,3 +356,25 @@ class Parser:
                     levels.append(LevelConfig())
 
         return tuple(levels)
+
+    @staticmethod
+    def _resolve_highscore_path(path: str) -> Path:
+        """Resolve relative highscore paths against the app root directory.
+
+        Args:
+            path: Highscore file path from configuration.
+
+        Returns:
+            Resolved Path object for reading or writing highscores.
+        """
+
+        target = Path(path)
+        if target.is_absolute():
+            return target
+
+        if bool(getattr(sys, "frozen", False)):
+            base_dir = Path(sys.executable).resolve().parent
+        else:
+            base_dir = Path(__file__).resolve().parents[2]
+
+        return base_dir / target

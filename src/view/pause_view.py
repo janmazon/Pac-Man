@@ -95,7 +95,7 @@ class PauseView:
                 self._paused_img,
                 self._paused_img.get_rect(center=(w // 2, h // 5)))
         else:
-            title = self._title_font.render("PAUSA", True, "yellow")
+            title = self._title_font.render("PAUSED", True, "yellow")
             screen.blit(title, title.get_rect(center=(w // 2, h // 5)))
 
         for i, label in enumerate(self._options):

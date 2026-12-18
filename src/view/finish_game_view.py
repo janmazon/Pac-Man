@@ -160,7 +160,7 @@ class FinishGameView:
         if self._text_font is None:
             return
         if ready and self._blink_timer >= self._BLINK_INTERVAL:
-            return                          # mitad "apagada" del parpadeo
+            return
         w, h = self._size
         color = "white" if ready else "gray"
         surf = self._text_font.render(self._prompt, True, color)

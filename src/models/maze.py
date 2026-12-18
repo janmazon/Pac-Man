@@ -1,5 +1,3 @@
-# Borrar atributo test y el método print info
-
 from collections import deque
 
 from .cell import Cell, PelletType
@@ -12,7 +10,6 @@ class Maze:
     UNREACHABLE: int = -1
 
     _map: list[list[Cell]]
-    _test: list[list[int]]
     _height: int
     _width: int
     _distance_maps: dict[tuple[int, int], list[list[int]]]
@@ -24,7 +21,6 @@ class Maze:
             mazegen: 2D list of integers encoding cell walls.
         """
 
-        self._test = mazegen
         self._create_cells(mazegen)
         self._height = len(mazegen)
         self._distance_maps = {}
@@ -238,9 +234,3 @@ class Maze:
         """
 
         return self.is_inside(*coords) and not self._is_42(*coords)
-
-    def print_info(self) -> None:
-        print(f"Hello I'm Maze and this is my list:\n{self._test}")
-        print(f"Celda (0, 0): {self._map[0][0].__str__()}")
-        print(f"Celda (1, 0): {self._map[1][0].__str__()}")
-        print(f"Celda (0, 1): {self._map[0][1].__str__()}")

@@ -68,7 +68,7 @@ class PauseScreen(Screen):
             self._selected = (self._selected - 1) % len(self._OPTIONS)
         elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
             self._selected = (self._selected + 1) % len(self._OPTIONS)
-        elif event.key == pygame.K_RETURN:
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self._activate(self._selected)
 
     def update(self, dt: float) -> None:
