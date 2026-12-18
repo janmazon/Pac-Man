@@ -454,13 +454,18 @@ class Inky(Ghost):
         super().__init__(p_coords)
 
     def chase_target_tile(self, level: "Level") -> tuple[int, int]:
-        """Return Inky's target cell for chasing Pac-Man.
+        """Target the mirror of Blinky's position around a pivot cell.
+
+        The pivot is the cell a few tiles ahead of Pac-Man(self._PIVOT_AHEAD).
+        The vector from Blinky to the pivot is doubled, and the target is
+        where it ends. If that cell is not walkable, the target moves back
+        along the vector towards the pivot, and finally to Pac-Man's own cell.
 
         Args:
-            level: Current game level.
+            level: Current game level with Pac-Man, Blinky, and the maze.
 
         Returns:
-            The target (x, y) grid coordinates.
+            The target (x, y) grid coordinates, always a walkable cell.
         """
 
         blinky = next(
@@ -482,7 +487,20 @@ class Inky(Ghost):
 
         vx, vy = (pivot_x - bx, pivot_y - by)
 
-        return level.getPacman().getCoords()
+        n = max(abs(vx), abs(vy))
+
+        candidates: list[tuple[int, int]] = []
+        if n == 0:
+            candidates.append((pivot_x, pivot_y))
+        else:
+
+            for j in range(n, -1, -1):
+                cx = pivot_x + vx * j/n
+                cy = pivot_y + vy * j/n
+                candidate = (round(cx), round(cy))
+                candidates.append(candidate)
+
+        return self._pick_walkable(level, candidates, (px, py))
 
 
 class Clyde(Ghost):
