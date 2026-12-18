@@ -12,3 +12,4 @@ venv/
 data/
 build/
 dist/
+./package.sh

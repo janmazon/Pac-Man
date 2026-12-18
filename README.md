@@ -63,7 +63,7 @@
 
 A standalone, ready-to-play build is hosted on Itch.io:
 
-> **Itch.io Build:** `TODO: <INSERT_ITCH_IO_URL_HERE>`
+**Itch.io Build:** https://janmazon.itch.io/pac-man-inky-blinky
 
 1. Download and extract the `.zip` archive.
 2. Double-click the `pac-man` executable (loads `config.json` from the same folder), or run it from a terminal:
