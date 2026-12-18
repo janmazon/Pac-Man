@@ -9,7 +9,7 @@ HOW TO RUN
 CONTROLS
 - Move / Navigate menus : Arrow Keys or W / A / S / D
 - Select / Confirm      : Enter
-- Pause / Resume        : Space (or Escape while paused)
+- Pause / Resume        : Space or Escape
 - Back (in submenus)    : Escape
 
 MAIN MENU

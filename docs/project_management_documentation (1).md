@@ -107,6 +107,8 @@ gantt
 
 
 
+# Decisiones tecnicas
+
 Las decisiones técnicas principales que definen la arquitectura y funcionamiento del proyecto son:
 
 - Arquitectura MVC con pila de pantallas (ScreenManager): se separó la lógica de dominio (src/models), el renderizado (src/view), el control de flujo y eventos (src/controller), la creación de entidades (src/factories) y las utilidades de E/S (src/utils). Gestionar las pantallas como una pila (push, pop, switch) permite abrir superposiciones como PauseScreen o InstructionsScreen sin destruir el estado de la partida en GameScreen, y propagar eventos de redimensionado (VIDEORESIZE) a todas las capas activas

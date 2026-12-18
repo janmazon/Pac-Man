@@ -1,9 +1,6 @@
 import sys
 from pathlib import Path
 
-from src.controller import App
-from src.utils import Parser
-
 
 def show_cheats() -> None:
     """Print the list of available cheat keys in the terminal."""
@@ -36,6 +33,16 @@ def main() -> None:
     """Parse arguments, load config and highscores, and start the game."""
 
     config_path = _get_config_path()
+
+    try:
+        from src.controller import App
+        from src.utils import Parser
+    except ModuleNotFoundError as e:
+        print(f"Error: missing dependency: {e.name}. "
+              f"Run 'make install' and activate '.venv' "
+              f"('source .venv/bin/activate'), or launch with 'make run'.")
+        sys.exit(1)
+
     cfg = Parser.load_config(config_path)
     highscores = Parser.load_highscores(cfg.highscore_filename)
     show_cheats()

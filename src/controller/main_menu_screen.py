@@ -98,11 +98,12 @@ class MainMenuScreen(Screen):
                 maze_gen = MazeGenerator(
                     size=(level_cfg.width, level_cfg.height),
                     seed=cfg.seed)
+                maze_gen.generate(cfg.seed)
+                level = Level(maze_gen.maze, cfg=cfg)
             except Exception as e:
                 print(f"Error generating maze: {e}")
                 sys.exit(1)
 
-            level = Level(maze_gen.maze, cfg=cfg)
             self._manager.switch(GameScreen(self._manager, level))
 
         elif option == MainOptions.HIGHSCORES:

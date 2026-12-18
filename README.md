@@ -93,6 +93,17 @@ make run
 make run CONFIG=<filename.json>
 ```
 
+You can also run the entrypoint directly with any .json configuration file using `uv` or after activating the virtual environment create by `make install`:
+
+```bash
+# Using uv
+uv run python pac-man.py <filename.json>
+
+# Or with the virtual environment activated
+source .venv/bin/activate
+python3 pac-man.py config.json
+```
+
 #### Available Makefile Rules
 
 | Command | Description |
@@ -193,8 +204,8 @@ Any missing key, wrong type, `NaN`/`Infinity` value, or out-of-range number is *
 | `points_pellet` | `int` | `10` | Points awarded per standard pellet. |
 | `points_superpellet` | `int` | `50` | Points awarded per corner super pellet. |
 | `points_ghost` | `int` | `200` | Base points for eating a frightened ghost (multiplied per combo). |
-| `frightened_duration` | `int` / `float` | `10` | Duration (seconds) that ghosts remain edible. |
-| `level_max_time` | `int` | `300` | Time limit (seconds) per level. |
+| `frightened_duration` | `float` | `10.0` | Duration (seconds) that ghosts remain edible. |
+| `level_max_time` | `float` | `300.0` | Time limit (seconds) per level. |
 | `seed` | `int` | `42` | Fixed seed used for Level 1. |
 | `levels` | `list[dict]` | 10 default levels | List of `{ "width": int, "height": int }` definitions. |
 
