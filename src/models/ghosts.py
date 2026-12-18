@@ -14,7 +14,6 @@ class Status(Enum):
     CHASE = "chase"
     FRIGHTENED = "frightened"
     EATEN = "eaten"
-    SPAWN = "spawn"
     START = "start"
 
 
@@ -34,7 +33,6 @@ class Color(Enum):
     PINK = "pink"
     CYAN = "cyan"
     ORANGE = "orange"
-    BLUE = "blue"
 
 
 class Ghost(ABC):
@@ -259,6 +257,9 @@ class Ghost(ABC):
             if distance != maze.UNREACHABLE:
                 distances.append((direction, distance))
 
+        if not distances:
+            return self._direction
+
         best_direction, _ = min(distances, key=lambda pair: pair[1])
 
         return best_direction
@@ -456,7 +457,7 @@ class Inky(Ghost):
     def chase_target_tile(self, level: "Level") -> tuple[int, int]:
         """Target the mirror of Blinky's position around a pivot cell.
 
-        The pivot is the cell a few tiles ahead of Pac-Man(self._PIVOT_AHEAD).
+        The pivot is the cell a few tiles ahead of Pac-Man (self._PIVOT_AHEAD).
         The vector from Blinky to the pivot is doubled, and the target is
         where it ends. If that cell is not walkable, the target moves back
         along the vector towards the pivot, and finally to Pac-Man's own cell.
@@ -495,8 +496,8 @@ class Inky(Ghost):
         else:
 
             for j in range(n, -1, -1):
-                cx = pivot_x + vx * j/n
-                cy = pivot_y + vy * j/n
+                cx = pivot_x + vx * j / n
+                cy = pivot_y + vy * j / n
                 candidate = (round(cx), round(cy))
                 candidates.append(candidate)
 

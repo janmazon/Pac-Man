@@ -328,11 +328,11 @@ class GameScreen(Screen):
         try:
             maze_gen = MazeGenerator(size=(level_cfg.width, level_cfg.height))
             maze_gen.generate()
+            self._level = Level(maze_gen.maze, cfg=cfg)
         except Exception as e:
             print(f"Error generating maze: {e}")
             sys.exit(1)
 
-        self._level = Level(maze_gen.maze, cfg=cfg)
         self._level.setScore(saved_score)
         self._pacman = self._level.getPacman()
         self._pacman.setLives(saved_lives)
