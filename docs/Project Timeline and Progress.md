@@ -81,49 +81,7 @@ The final sprint remained largely unchanged from the initial plan. The main devi
 | **5. Final Polish, Packaging & Documentation** | Final gameplay polishing, edge-case handling, code documentation, PyInstaller packaging, screenshots, and project documentation. | Final polishing, edge-case fixes, code documentation, PyInstaller packaging, screenshots, README documentation, and Inky AI implementation. | The main deviation was completing Inky's AI, originally planned for Sprint 4, during the final sprint. |
 
 
-
-```mermaid
----
-config:
-  gantt:
-    leftPadding: 300
----
-gantt
-    title Pac-Man Project Initial Plan (Nov 9 – Dec 20, 2026)
-    dateFormat YYYY-MM-DD
-    axisFormat %b %d
-    todayMarker off
-
-    section Phase 1: Task Allocation & Project Foundation
-    Repository setup                                       :p1_1, 2026-11-09, 2026-11-15
-    Task allocation                                        :p1_2, 2026-11-09, 2026-11-15
-    Project timeline definition                            :p1_3, 2026-11-09, 2026-11-15
-
-    section Phase 2: Mazegenerator Integration & Visual Design
-    External mazegenerator integration                     :p2_1, 2026-11-16, 2026-11-22
-    Initial maze rendering                                 :p2_2, 2026-11-16, 2026-11-22
-    Creation of all game assets                            :p2_3, 2026-11-16, 2026-11-22
-    Pac-Man, ghost & pellet sprites in gameplay screen     :p2_4, 2026-11-16, 2026-11-22
-
-    section Phase 3: Game Screens & Core Flow
-    Main menu, gameplay, pause, game over & highscore screens :p3_1, 2026-11-23, 2026-11-29
-    Screen interconnection (core game flow)                :p3_2, 2026-11-23, 2026-11-29
-    Parser implementation                                  :p3_3, 2026-11-23, 2026-11-29
-    Cheat Mode groundwork                                  :p3_4, 2026-11-23, 2026-11-29
-
-    section Phase 4: Core Gameplay Loop & Ghost AI
-    Pac-Man movement, level progression & collisions       :p4_1, 2026-11-30, 2026-12-14
-    Core gameplay loop                                     :p4_2, 2026-11-30, 2026-12-14
-    AI for the four ghost personalities                    :p4_3, 2026-11-30, 2026-12-14
-    Ghost states & pathfinding                             :p4_4, 2026-11-30, 2026-12-14
-    Cheat Mode                                             :p4_5, 2026-11-30, 2026-12-14
-
-    section Phase 5: Final Polish, Packaging & Documentation
-    Final gameplay polishing & edge-case handling          :p5_1, 2026-12-14, 2026-12-20
-    Code documentation                                     :p5_2, 2026-12-14, 2026-12-20
-    PyInstaller package for itch.io                        :p5_3, 2026-12-14, 2026-12-20
-    Screenshots & project documentation                    :p5_4, 2026-12-14, 2026-12-20
-```
+## Gantt Chart
 
 ```mermaid
 ---
@@ -140,12 +98,12 @@ gantt
     todayMarker off
 
     section Sprint 1: Foundation
-    Repository setup                    :p1_1, 2026-11-09, 7d
+    Repository setup                    :p1_1, 2026-11-09, 3d
     Task allocation                     :p1_2, 2026-11-09, 7d
     Timeline definition                 :p1_3, 2026-11-09, 7d
 
     section Sprint 2: Maze & Assets
-    Mazegenerator integration           :p2_1, 2026-11-16, 7d
+    Mazegenerator integration           :p2_1, 2026-11-16, 3d
     Initial maze rendering              :p2_2, 2026-11-16, 7d
     Game assets creation                :p2_3, 2026-11-16, 7d
     Sprites in gameplay screen          :p2_4, 2026-11-16, 7d
@@ -158,14 +116,14 @@ gantt
 
     section Sprint 4: Gameplay & AI
     Movement, levels & collisions       :p4_1, 2026-11-30, 14d
-    Core gameplay loop                  :p4_2, 2026-11-30, 14d
-    4 ghost AI personalities            :p4_3, 2026-11-30, 14d
-    Ghost states & pathfinding          :p4_4, 2026-11-30, 14d
-    Cheat Mode completion               :p4_5, 2026-11-30, 14d
+    Core gameplay loop                  :p4_2, 2026-12-04, 10d
+    4 ghost AI personalities            :p4_3, 2026-11-30, 5d
+    Ghost states & pathfinding          :p4_4, 2026-12-04, 10d
+    Cheat Mode completion               :p4_5, 2026-11-30, 5d
 
     section Sprint 5: Polish & Release
-    Polish & edge-case handling         :p5_1, 2026-12-14, 7d
+    Polish & edge-case handling         :p5_1, 2026-12-14, 3d
     Code documentation                  :p5_2, 2026-12-14, 7d
-    PyInstaller & itch.io build         :p5_3, 2026-12-14, 7d
+    PyInstaller & itch.io build         :p5_3, 2026-12-14, 1d
     Screenshots & project docs          :p5_4, 2026-12-14, 7d
 ```
