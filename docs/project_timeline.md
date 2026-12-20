@@ -14,7 +14,7 @@ The fourth sprint was planned to last two weeks due to personal commitments and 
 
 During the fifth and final sprint, our objectives were to polish the game, prepare the distribution package for itch.io, and complete the project documentation.
 
-Here is the planned project timeline:
+### Initial Plan Summary
 
 | Phase | Dates | Planned Milestones |
 | :--- | :--- | :--- |
@@ -23,6 +23,8 @@ Here is the planned project timeline:
 | **3. Game Screens & Core Flow** | Nov 23 – Nov 29 | Implementation of the main menu, gameplay, pause, game over, and highscore screens, ensuring that all screens were interconnected. Implementation of `Parser`. Initial groundwork for Cheat Mode. |
 | **4. Core Gameplay Loop & Ghost AI** | Nov 30 – Dec 13 | Implementation of Pac-Man movement, level progression, collision handling, and the core gameplay loop. Development of all four ghost AI personalities, along with the different ghost states and pathfinding mechanics. Implementation of Cheat Mode. |
 | **5. Final Polish, Packaging & Documentation** | Dec 14 – Dec 20 | Final gameplay polishing, edge-case handling, code documentation, preparation of the PyInstaller distribution package for itch.io, screenshots, and project documentation. |
+
+For a visual representation of the initial project schedule, including the planned duration and distribution of tasks across the five sprints, see the [Initial Project Plan – Gantt Chart](./gantt_chart.md).
 
 
 ## Actual Development
@@ -79,51 +81,3 @@ The final sprint remained largely unchanged from the initial plan. The main devi
 | **3. Game Screens & Core Flow** | Implementation of all game screens, `Parser`, and the foundations for Cheat Mode. | Implementation of the game screens, smoother Pac-Man movement, level progression, collision detection, Cheat Mode, and initial ghost movement patterns. | Gameplay mechanics were introduced earlier than expected, while the `Parser` implementation was postponed to Sprint 4. |
 | **4. Core Gameplay Loop & Ghost AI** | Implementation of the core gameplay loop, all four ghost AI personalities, ghost states, pathfinding, and Cheat Mode. | Implementation of `FRIGHTENED` and `EATEN` states, pathfinding, Blinky, Clyde, and Pinky AI, and the `Parser`. | Most ghost AI personalities were implemented as planned, but Inky was postponed to Sprint 5. |
 | **5. Final Polish, Packaging & Documentation** | Final gameplay polishing, edge-case handling, code documentation, PyInstaller packaging, screenshots, and project documentation. | Final polishing, edge-case fixes, code documentation, PyInstaller packaging, screenshots, README documentation, and Inky AI implementation. | The main deviation was completing Inky's AI, originally planned for Sprint 4, during the final sprint. |
-
-
-## Gantt Chart
-
-```mermaid
----
-config:
-  gantt:
-    leftPadding: 175
----
-gantt
-    title Pac-Man Project Initial Plan (Nov 9 – Dec 20, 2026)
-    dateFormat YYYY-MM-DD
-    axisFormat %b %d
-    tickInterval 1week
-    weekday monday
-    todayMarker off
-
-    section Sprint 1: Foundation
-    Repository setup                    :p1_1, 2026-11-09, 3d
-    Task allocation                     :p1_2, 2026-11-09, 7d
-    Timeline definition                 :p1_3, 2026-11-09, 7d
-
-    section Sprint 2: Maze & Assets
-    Mazegenerator integration           :p2_1, 2026-11-16, 3d
-    Initial maze rendering              :p2_2, 2026-11-16, 7d
-    Game assets creation                :p2_3, 2026-11-16, 7d
-    Sprites in gameplay screen          :p2_4, 2026-11-16, 7d
-
-    section Sprint 3: Screens & Flow
-    Core screens implementation         :p3_1, 2026-11-23, 7d
-    Screen navigation flow              :p3_2, 2026-11-23, 7d
-    JSON Parser implementation          :p3_3, 2026-11-23, 7d
-    Cheat Mode groundwork               :p3_4, 2026-11-23, 7d
-
-    section Sprint 4: Gameplay & AI
-    Movement, levels & collisions       :p4_1, 2026-11-30, 14d
-    Core gameplay loop                  :p4_2, 2026-12-04, 10d
-    4 ghost AI personalities            :p4_3, 2026-11-30, 5d
-    Ghost states & pathfinding          :p4_4, 2026-12-04, 10d
-    Cheat Mode completion               :p4_5, 2026-11-30, 5d
-
-    section Sprint 5: Polish & Release
-    Polish & edge-case handling         :p5_1, 2026-12-14, 3d
-    Code documentation                  :p5_2, 2026-12-14, 7d
-    PyInstaller & itch.io build         :p5_3, 2026-12-14, 1d
-    Screenshots & project docs          :p5_4, 2026-12-14, 7d
-```
