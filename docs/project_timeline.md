@@ -24,7 +24,7 @@ During the fifth and final sprint, our objectives were to polish the game, prepa
 | **4. Core Gameplay Loop & Ghost AI** | Nov 30 – Dec 13 | Implementation of Pac-Man movement, level progression, collision handling, and the core gameplay loop. Development of all four ghost AI personalities, along with the different ghost states and pathfinding mechanics. Implementation of Cheat Mode. |
 | **5. Final Polish, Packaging & Documentation** | Dec 14 – Dec 20 | Final gameplay polishing, edge-case handling, code documentation, preparation of the PyInstaller distribution package for itch.io, screenshots, and project documentation. |
 
-For a visual representation of the initial project schedule, including the planned duration and distribution of tasks across the five sprints, see the [Initial Project Plan – Gantt Chart](./Gantt%20chart.md).
+For a visual representation of the initial project schedule, including the planned duration and distribution of tasks across the five sprints, see the [Initial Project Plan – Gantt Chart](./gantt_chart.md).
 
 
 ## Actual Development
