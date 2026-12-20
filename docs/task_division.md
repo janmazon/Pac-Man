@@ -11,7 +11,7 @@ Given aeiros-t's technical background and expertise, he was primarily responsibl
 - **MVC Architecture & Screen Management:** Refactored the initial monolithic `pygame.py` prototype into decoupled `controller/` and `view/` layers, implementing `App`, `Screen`, `ScreenManager`, `GameScreen`, `GameView`, and `GhostFactory`.
 - **Core UI Screens:** Built the base structure and logic for `MainMenuScreen`/`MainMenuView`, `PauseScreen`/`PauseView` (including the Pac-Man menu selector), `HighscoresScreen`/`HighscoresView` (with the initial `Highscore` model), and `FinishGameScreen`/`FinishGameView`.
 - **Pac-Man Mechanics & Cheat Mode:** Extracted `Directions`, implemented smooth interpolated movement and directional sprite rendering, ghost collision handling (life loss and respawn reset), and the evaluation Cheat Mode framework.
-- **Ghost AI & Pathfinding:** Implemented ghost states (`FRIGHTENED`, `EDIBLE`, and freeze mode), BFS/Flood-Fill distance maps in `maze.py` for chasing and respawning, and all four distinct ghost personalities (**Blinky**, **Clyde**, **Pinky**, and **Inky**).
+- **Ghost AI & Pathfinding:** Implemented ghost states (`FRIGHTENED`, `EATEN`, and freeze mode), BFS/Flood-Fill distance maps in `maze.py` for chasing and respawning, and all four distinct ghost personalities (**Blinky**, **Clyde**, **Pinky**, and **Inky**).
 
 ### `jcamarer` (Branch: `blinky`)
 - **Visual Assets & Resource Management:** Created, refined, and maintained all sprites, backgrounds, titles, and UI graphics in `assets/`; designed and centralized `AssetManager` with startup preloading.

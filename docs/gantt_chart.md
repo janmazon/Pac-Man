@@ -1,4 +1,4 @@
-## Gantt Chart
+# Gantt Chart
 
 ```mermaid
 ---
