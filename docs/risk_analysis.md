@@ -1,8 +1,8 @@
-## Risk Analysis
+# Risk Analysis
 
 The risks below are the ones that could most affect the delivery of a working game. Each one is rated by likelihood and impact, and paired with the measures taken in the code and the risk that remains.
 
-### Technical risks
+## Technical risks
 
 | # | Risk | Likelihood | Impact | Mitigation | Residual risk |
 |---|------|:---------:|:------:|------------|---------------|
@@ -11,7 +11,7 @@ The risks below are the ones that could most affect the delivery of a working ga
 | 3 | **Highscore data problems.** The file may be missing, corrupted, edited by hand, or not writable. | Medium | Low | Loading never crashes: a missing file gives an empty list, invalid JSON is reported and ignored, and each entry is validated (name of 1 to 10 letters, digits or spaces, non-negative score). Only the top 10 are kept. Saving creates the folder if needed and catches file errors. | If saving fails, the scores of that session are kept in memory only and a message is printed. |
 | 4 | **Performance on large levels or weak hardware.** Level sizes come from the configuration and can reach 51×35 cells. | Low | Medium | Movement and timers use the elapsed time of each frame, so game speed does not depend on the frame rate. A ghost recomputes its distance map only when its target cell changes, and not on every frame. Level sizes are capped by the configuration validation. | The game has not been measured at the maximum size on slow machines. |
 
-### Delivery and process risks
+## Delivery and process risks
 
 | # | Risk | Likelihood | Impact | Mitigation | Residual risk |
 |---|------|:---------:|:------:|------------|---------------|
@@ -20,6 +20,6 @@ The risks below are the ones that could most affect the delivery of a working ga
 | 7 | **Dependencies and environment.** The project needs a specific Python version and several packages, and a reviewer may start from an empty machine. | Medium | High | Dependencies are declared in the project and installed with `make install`, together with the generator package. The Makefile exposes the required rules (`install`, `run`, `debug`, `clean`, `lint`). The README documents the steps. | A reviewer with an old Python version or no network access could still fail to install. |
 | 8 | **Coding-standard errors.** Warnings from `flake8` or `mypy` make the project look unfinished and may count against it. | Medium | Medium | The code uses type hints and docstrings throughout, and `make lint` runs both tools with the required flags. A final cleanup pass is done before submission. | New code added late may introduce new warnings. Running `make lint` before every delivery catches them. |
 
-### Summary
+## Summary
 
 The highest-impact risks (1, 2, 5 and 7) depend on things outside our direct control, such as the external generator, the target machine or the review itself, so the strategy is to fail with a clear message, never with a traceback, and to test in a clean environment. The most likely risk is a changed configuration (6), and it is handled by validating every input and always falling back to defaults.
