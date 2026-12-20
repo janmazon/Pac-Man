@@ -79,3 +79,48 @@ The final sprint remained largely unchanged from the initial plan. The main devi
 | **3. Game Screens & Core Flow** | Implementation of all game screens, `Parser`, and the foundations for Cheat Mode. | Implementation of the game screens, smoother Pac-Man movement, level progression, collision detection, Cheat Mode, and initial ghost movement patterns. | Gameplay mechanics were introduced earlier than expected, while the `Parser` implementation was postponed to Sprint 4. |
 | **4. Core Gameplay Loop & Ghost AI** | Implementation of the core gameplay loop, all four ghost AI personalities, ghost states, pathfinding, and Cheat Mode. | Implementation of `FRIGHTENED` and `EATEN` states, pathfinding, Blinky, Clyde, and Pinky AI, and the `Parser`. | Most ghost AI personalities were implemented as planned, but Inky was postponed to Sprint 5. |
 | **5. Final Polish, Packaging & Documentation** | Final gameplay polishing, edge-case handling, code documentation, PyInstaller packaging, screenshots, and project documentation. | Final polishing, edge-case fixes, code documentation, PyInstaller packaging, screenshots, README documentation, and Inky AI implementation. | The main deviation was completing Inky's AI, originally planned for Sprint 4, during the final sprint. |
+
+
+
+```mermaid
+---
+config:
+  gantt:
+    leftPadding: 300
+---
+gantt
+    title Pac-Man Project Initial Plan (Nov 9 – Dec 20, 2026)
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    todayMarker off
+
+    section Phase 1: Task Allocation & Project Foundation
+    Repository setup                                       :p1_1, 2026-11-09, 2026-11-15
+    Task allocation                                        :p1_2, 2026-11-09, 2026-11-15
+    Project timeline definition                            :p1_3, 2026-11-09, 2026-11-15
+
+    section Phase 2: Mazegenerator Integration & Visual Design
+    External mazegenerator integration                     :p2_1, 2026-11-16, 2026-11-22
+    Initial maze rendering                                 :p2_2, 2026-11-16, 2026-11-22
+    Creation of all game assets                            :p2_3, 2026-11-16, 2026-11-22
+    Pac-Man, ghost & pellet sprites in gameplay screen     :p2_4, 2026-11-16, 2026-11-22
+
+    section Phase 3: Game Screens & Core Flow
+    Main menu, gameplay, pause, game over & highscore screens :p3_1, 2026-11-23, 2026-11-29
+    Screen interconnection (core game flow)                :p3_2, 2026-11-23, 2026-11-29
+    Parser implementation                                  :p3_3, 2026-11-23, 2026-11-29
+    Cheat Mode groundwork                                  :p3_4, 2026-11-23, 2026-11-29
+
+    section Phase 4: Core Gameplay Loop & Ghost AI
+    Pac-Man movement, level progression & collisions       :p4_1, 2026-11-30, 2026-12-14
+    Core gameplay loop                                     :p4_2, 2026-11-30, 2026-12-14
+    AI for the four ghost personalities                    :p4_3, 2026-11-30, 2026-12-14
+    Ghost states & pathfinding                             :p4_4, 2026-11-30, 2026-12-14
+    Cheat Mode                                             :p4_5, 2026-11-30, 2026-12-14
+
+    section Phase 5: Final Polish, Packaging & Documentation
+    Final gameplay polishing & edge-case handling          :p5_1, 2026-12-14, 2026-12-20
+    Code documentation                                     :p5_2, 2026-12-14, 2026-12-20
+    PyInstaller package for itch.io                        :p5_3, 2026-12-14, 2026-12-20
+    Screenshots & project documentation                    :p5_4, 2026-12-14, 2026-12-20
+```
