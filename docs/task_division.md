@@ -42,8 +42,8 @@ Given aeiros-t's technical background and expertise, he was primarily responsibl
 
 | Phase | Dates | Key Milestones |
 | :--- | :--- | :--- |
-| **1. Foundation & Prototype** | Nov 13 – Nov 19 | Repository setup, `mazegenerator` integration, maze rendering and dynamic resizing, initial domain models, and first visual assets. |
-| **2. MVC Architecture & Screens** | Nov 20 – Nov 24 | Separation of `controller`/`view`, `ScreenManager`, `GhostFactory`, Main Menu/Pause/Highscores screens, revamped visual assets, HUD frame, and `AssetManager`. |
-| **3. Core Gameplay Loop** | Nov 25 – Dec 4 | Smooth Pac-Man movement, pellets and level progression, `Ready`/`Level Complete` phases, collisions, Cheat Mode, Finish Game & Instructions screens, and highscore persistence. |
-| **4. Ghost AI & Configuration** | Dec 4 – Dec 14 | `FRIGHTENED`/`EATEN` states, Flood-Fill/BFS pathfinding, Blinky/Clyde/Pinky AI, comment-enabled `Parser` and `GameConfig`, `pac-man.py` entry point, `mypy --strict` and `flake8` compliance. |
-| **5. Polish, Packaging & Final AI** | Dec 15 – Dec 18 | Full codebase docstrings, edge-case fixes, packaged path resolution (`sys._MEIPASS`), PyInstaller build (`pac-man.spec`/`package.sh`), screenshots, `README.md`, and final Inky AI implementation. |
+| **1. Foundation & Prototype** | Nov 9 – Nov 15 | Repository setup, `mazegenerator` integration, maze rendering and dynamic resizing, initial domain models, and first visual assets. |
+| **2. MVC Architecture & Screens** | Nov 16 – Nov 22 | Separation of `controller`/`view`, `ScreenManager`, `GhostFactory`, Main Menu/Pause/Highscores screens, revamped visual assets, HUD frame, and `AssetManager`. |
+| **3. Core Gameplay Loop** | Nov 23 – Nov 29 | Smooth Pac-Man movement, pellets and level progression, `Ready`/`Level Complete` phases, collisions, Cheat Mode, Finish Game & Instructions screens, and highscore persistence. |
+| **4. Ghost AI & Configuration** | Nov 30 – Dec 13 | `FRIGHTENED`/`EATEN` states, Flood-Fill/BFS pathfinding, Blinky/Clyde/Pinky AI, comment-enabled `Parser` and `GameConfig`, `pac-man.py` entry point, `mypy --strict` and `flake8` compliance. |
+| **5. Polish, Packaging & Final AI** | Dec 14 – Dec 20 | Full codebase docstrings, edge-case fixes, packaged path resolution (`sys._MEIPASS`), PyInstaller build (`pac-man.spec`/`package.sh`), screenshots, `README.md`, and final Inky AI implementation. |
