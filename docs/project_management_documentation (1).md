@@ -24,7 +24,7 @@ Development spanned **November 13, 2026 to December 14, 2026**, organized into f
 
 ```mermaid
 gantt
-    title Pac-Man Project Timeline (Nov 13 – Dec 14, 2026)
+    title Pac-Man Project Timeline (Nov 9 – Dec 20, 2026)
     dateFormat YYYY-MM-DD
     axisFormat %b %d
 
