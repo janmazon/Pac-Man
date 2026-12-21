@@ -93,7 +93,7 @@ make run
 make run CONFIG=<filename.json>
 ```
 
-You can also run the entrypoint directly with any .json configuration file using `uv` or after activating the virtual environment create by `make install`:
+You can also run the entrypoint directly with any `.json` configuration file using `uv` or after activating the virtual environment created by `make install`:
 
 ```bash
 # Using uv
@@ -109,7 +109,7 @@ python3 pac-man.py config.json
 | Command | Description |
 | :--- | :--- |
 | `make install` | Installs project dependencies and the local `mazegenerator` package via `uv`. |
-| `make run` | Launches the game using `config.json`. |
+| `make run` | Launches the game using `config.json` (or a custom `CONFIG=<filename.json>`). |
 | `make debug` | Runs `pac-man.py` under Python's built-in debugger (`pdb`). |
 | `make lint` | Runs `flake8` and `mypy` with the mandatory type-checking flags. |
 | `make lint-strict` | Runs `flake8` and `mypy --strict`. |
@@ -244,7 +244,7 @@ This project integrates the assigned external **A-Maze-ing** package (`mazegener
 
 ### Core Game Loop & Phases
 
-The main loop (`src/controller/app.py`) runs at a fixed target frame rate using delta-time (`dt`) updates. `GameScreen` (`src/controller/game_screen.py`) manages gameplay phases (e.g., `WAITING`, `PLAYING`, `HIT`, `LEVEL_COMPLETE`), ensuring smooth transitions when starting a level, losing a life, or advancing to the next maze.
+The main loop (`src/controller/app.py`) runs at a fixed target frame rate (60 FPS) using delta-time (`dt`) updates. `GameScreen` (`src/controller/game_screen.py`) manages gameplay phases (`READY`, `WAITING`, `PLAYING`, `HIT`, `LEVEL_COMPLETE`), ensuring smooth transitions when starting a level, losing a life, or advancing to the next maze.
 
 ### Player & Collectibles
 
@@ -340,9 +340,16 @@ pac-man.py
 
 ## Project Management
 
-To keep development structured and transparent, we tracked our timeline, task distribution, technical decisions, risk analysis, and acceptance testing in a dedicated project management folder.
+We planned and tracked the project using an **agile five-sprint workflow** over six weeks (Nov 9 – Dec 20, 2026), working in parallel across two dedicated feature branches (`inky` and `blinky`) with frequent merges. Full project management documentation is maintained in [`docs/`](docs/):
 
-- **Project Management Documentation:** [`docs/`](docs/) *(work in progress — final management documents will be linked here)*
+| Document | Description |
+| :--- | :--- |
+| [**Project Timeline & Progress**](docs/project_timeline.md) | Initial five-sprint plan, actual sprint-by-sprint evolution, and planned vs. actual comparison. |
+| [**Gantt Chart**](docs/gantt_chart.md) | Visual Mermaid schedule of the initial project plan across all five sprints. |
+| [**Team Organization & Task Distribution**](docs/task_division.md) | Branch workflow, responsibilities by member, responsibility matrix, and development timeline. |
+| [**Technical Decisions**](docs/technical_decisions.md) | Key architectural, engine, AI, configuration parsing, persistence, and packaging choices. |
+| [**Risk Analysis**](docs/risk_analysis.md) | Technical, delivery, and team risks with likelihood/impact ratings, mitigations, and residual risks. |
+| [**Acceptance Test Plan**](docs/acceptance_test_plan.md) | Functional test cases (CLI, config, gameplay, AI, cheats, highscores, packaging) and resolved edge cases. |
 
 ---
 
@@ -361,5 +368,4 @@ To keep development structured and transparent, we tracked our timeline, task di
 In accordance with the 42 AI guidelines, AI tools were used as learning and productivity aids, with all generated suggestions critically reviewed, tested, and understood:
 
 - **ChatGPT:** Generation of custom visual assets and sprites (`assets/`).
-- **Claude & Gemini:** Clarifying Python/Pygame concepts, discussing architectural trade-offs, and debugging edge cases.
-- **Gemini:** Assisting with structuring and drafting project documentation (`README.md`, packaging instructions, and documentation templates).
+- **Claude & Gemini:** Clarifying Python/Pygame concepts, discussing architectural trade-offs, debugging edge cases, and assisting with structuring and drafting project documentation (`README.md`, packaging instructions, and `docs/` files).
