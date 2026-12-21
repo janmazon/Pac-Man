@@ -1,0 +1,38 @@
+PAC-MAN — INSTRUCTIONS
+======================
+
+HOW TO RUN
+- Double-click the `pac-man` executable (loads `config.json` from this folder).
+- Or run from a terminal with a custom configuration file:
+    ./pac-man path/to/config.json
+
+CONTROLS
+- Move / Navigate menus : Arrow Keys or W / A / S / D
+- Select / Confirm      : Enter
+- Pause / Resume        : Space or Escape
+- Back (in submenus)    : Escape
+
+MAIN MENU
+- Start Game   : Play Level 1 (fixed seed from config) followed by random levels.
+- Highscores   : View the top 10 saved scores.
+- Instructions : In-game summary of controls and cheats.
+- Exit         : Close the game.
+
+CONFIGURATION (`config.json`)
+- Edit `config.json` next to the executable to customize lives, scoring,
+  frightened mode duration, level time limit, initial seed, maze dimensions,
+  and the highscore file path.
+- Comments using `#`, `//`, and `/* ... */` are supported.
+- Missing or invalid values automatically fall back to safe defaults.
+
+HIGHSCORES
+- Scores are saved automatically to the path set in `highscore_filename`
+  (default: `data/highscores.json` inside this folder).
+
+CHEAT KEYS (FOR TESTING / EVALUATION)
+- L : Skip to next level
+- I : Toggle invincibility
+- F : Toggle ghost freeze
+- U : Add an extra life
+- P : Toggle speed boost
+- O : Trigger instant game over

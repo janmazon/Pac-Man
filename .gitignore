@@ -8,3 +8,8 @@ venv/
 .Python
 .mypy_cache/
 .pytest_cache/
+.python-version
+data/
+build/
+dist/
+./package.sh
