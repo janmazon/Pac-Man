@@ -340,7 +340,7 @@ pac-man.py
 
 ## Project Management
 
-We planned and tracked the project using an **agile five-sprint workflow** over six weeks (Nov 9 – Dec 20, 2026), working in parallel across two dedicated feature branches (`inky` and `blinky`) with frequent merges. Full project management documentation is maintained in [`docs/`](docs/):
+We planned and tracked the project using an **agile five-sprint workflow** over six weeks (Nov 9 – Dec 20, 2026), working in parallel across two dedicated feature branches (`inky` and `blinky`) with frequent merges. Full project management documentation can be found in [`docs/`](docs/):
 
 | Document | Description |
 | :--- | :--- |
